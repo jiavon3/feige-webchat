@@ -80,10 +80,10 @@
         {id: "xl", label: "特大", size: "22px"}
     ];
     var FONT_STYLES = [
-        {id: "sans", label: "默认", family: '"Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif'},
-        {id: "serif", label: "衬线", family: '"Iowan Old Style", Palatino, "Songti SC", "Noto Serif SC", serif'},
-        {id: "rounded", label: "圆润", family: '"Avenir Next Rounded", "PingFang SC", "Hiragino Sans GB", sans-serif'},
-        {id: "mono", label: "等宽", family: '"SF Mono", "ui-monospace", Menlo, Consolas, monospace'}
+        {id: "sans", label: "默认", family: "var(--font-sans)"},
+        {id: "serif", label: "衬线", family: "var(--font-serif)"},
+        {id: "rounded", label: "圆润", family: "var(--font-rounded)"},
+        {id: "mono", label: "等宽", family: "var(--font-mono)"}
     ];
     var EMOJIS = [
         "😀", "😁", "😂", "🤣", "😊", "😍", "😘", "😜",
@@ -804,19 +804,14 @@
         return chain;
     }
 
-    fileInput.addEventListener("change", function () {
-        var list = fileInput.files;
-        if (!list || !list.length) return;
-        var chosen = [];
-        for (var i = 0; i < list.length; i++) chosen.push(list[i]);
+    function addPendingFiles(fileList) {
         pendingImages.forEach(function (item) {
             if (item.url) URL.revokeObjectURL(item.url);
         });
         pendingImages = [];
         imageInput.value = "";
-        attachThumbs.innerHTML = "";
         var skipped = 0;
-        chosen.forEach(function (file) {
+        Array.prototype.forEach.call(fileList, function (file) {
             if (!file || file.size === 0 || file.size > 100 * 1024 * 1024) {
                 skipped += 1;
                 return;
@@ -827,11 +822,19 @@
             }
             pendingFiles.push(file);
         });
-        fileInput.value = "";
         renderAttachments();
         if (skipped && pendingFiles.length) flash("已添加部分文件，单个不超过 100MB，最多 " + MAX_FILES + " 个");
         else if (skipped) flash("请选择有效文件，单个不超过 100MB，最多 " + MAX_FILES + " 个");
         else flash("");
+    }
+
+    fileInput.addEventListener("change", function () {
+        var list = fileInput.files;
+        if (!list || !list.length) return;
+        var chosen = [];
+        for (var i = 0; i < list.length; i++) chosen.push(list[i]);
+        fileInput.value = "";
+        addPendingFiles(chosen);
     });
     imageInput.addEventListener("change", function () {
         if (imageInput.files && imageInput.files.length) {
@@ -1248,25 +1251,25 @@
     text.addEventListener("paste", function (event) {
         var clipboard = event.clipboardData || window.clipboardData;
         if (!clipboard) return;
-        var images = [];
+        var files = [];
         var items = clipboard.items;
         if (items) {
             for (var i = 0; i < items.length; i++) {
-                if (items[i].type && items[i].type.indexOf("image/") === 0) {
-                    images.push(items[i].getAsFile());
-                }
+                if (items[i].kind !== "file") continue;
+                var picked = items[i].getAsFile();
+                if (picked) files.push(picked);
             }
         }
-        if (!images.length && clipboard.files && clipboard.files.length) {
+        if (!files.length && clipboard.files && clipboard.files.length) {
             for (var j = 0; j < clipboard.files.length; j++) {
-                if (clipboard.files[j].type && clipboard.files[j].type.indexOf("image/") === 0) {
-                    images.push(clipboard.files[j]);
-                }
+                files.push(clipboard.files[j]);
             }
         }
-        if (!images.length) return;
+        if (!files.length) return;
         event.preventDefault();
-        addImageFiles(images);
+        var onlyImages = files.every(isImageFile);
+        if (onlyImages) addImageFiles(files);
+        else addPendingFiles(files);
     });
 
     text.addEventListener("keydown", function (event) {

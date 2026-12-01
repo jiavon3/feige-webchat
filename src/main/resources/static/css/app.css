@@ -10,6 +10,10 @@
     --online: #5aa99a;
     --mine: #e7f4f1;
     --amber: #d97706;
+    --font-sans: "Avenir Next", "PingFang SC", "Noto Sans SC", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+    --font-serif: "Iowan Old Style", "Songti SC", "Noto Serif SC", "Source Han Serif SC", Palatino, "Palatino Linotype", Georgia, "SimSun", serif;
+    --font-rounded: "Avenir Next Rounded", "PingFang SC", "Hiragino Sans GB", "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    --font-mono: "SF Mono", ui-monospace, Menlo, "Cascadia Mono", Consolas, "Microsoft YaHei UI", "Microsoft YaHei", monospace;
 }
 
 * { box-sizing: border-box; }
@@ -18,7 +22,7 @@ body {
     margin: 0;
     color: var(--ink);
     background: var(--paper);
-    font: 16px/1.5 "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif;
+    font: 16px/1.5 var(--font-sans);
 }
 
 button, input {
@@ -89,7 +93,7 @@ a { color: var(--seal); }
     z-index: 1;
     margin: 18px 0 8px;
     color: #fff;
-    font-family: "Songti SC", "STSong", "Noto Serif SC", "Iowan Old Style", serif;
+    font-family: var(--font-serif);
     font-size: clamp(64px, 6.4vw, 92px);
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -218,7 +222,7 @@ a { color: var(--seal); }
 .mark {
     margin: 0;
     color: var(--seal);
-    font-family: "Iowan Old Style", Palatino, "Songti SC", serif;
+    font-family: var(--font-serif);
     font-size: 28px;
     letter-spacing: 0.12em;
     text-decoration: none;
@@ -226,7 +230,7 @@ a { color: var(--seal); }
 
 h1 {
     margin: 8px 0;
-    font-family: "Iowan Old Style", Palatino, "Songti SC", serif;
+    font-family: var(--font-serif);
     font-weight: 600;
     font-size: 32px;
 }
@@ -969,7 +973,7 @@ main {
     background: transparent;
     resize: none;
     font-size: var(--composer-font-size, 17px);
-    font-family: var(--composer-font-family, "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif);
+    font-family: var(--composer-font-family, var(--font-sans));
     line-height: 1.55;
     outline: none;
     box-shadow: none;
@@ -1077,15 +1081,15 @@ main {
 }
 
 .font-chip[data-style="serif"] {
-    font-family: "Iowan Old Style", Palatino, "Songti SC", "Noto Serif SC", serif;
+    font-family: var(--font-serif);
 }
 
 .font-chip[data-style="mono"] {
-    font-family: "SF Mono", "ui-monospace", Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
 }
 
 .font-chip[data-style="rounded"] {
-    font-family: "Avenir Next Rounded", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-family: var(--font-rounded);
     letter-spacing: 0.02em;
 }
 
@@ -1268,7 +1272,7 @@ html[data-theme="signal"] body {
         var(--paper);
     background-size: auto, auto, 32px 32px, 32px 32px, auto;
     background-attachment: fixed;
-    font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
 }
 
 html[data-theme="signal"] ::selection {
@@ -1305,7 +1309,7 @@ html[data-theme="signal"] ::-webkit-scrollbar-thumb:hover {
 html[data-theme="signal"] .mark,
 html[data-theme="signal"] h1,
 html[data-theme="signal"] h2 {
-    font-family: "SF Mono", "ui-monospace", Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
     font-weight: 500;
     letter-spacing: 0.08em;
     text-shadow: 0 0 28px rgba(94, 234, 212, 0.16);
@@ -1390,7 +1394,7 @@ html[data-theme="signal"] .brand-mark {
 
 html[data-theme="signal"] .brand-tag {
     color: rgba(139, 163, 172, 0.72);
-    font-family: "SF Mono", "ui-monospace", Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
     letter-spacing: 0.1em;
 }
 
@@ -1458,7 +1462,7 @@ html[data-theme="signal"] .gate-panel {
         radial-gradient(70% 50% at 100% 0%, rgba(94, 234, 212, 0.08), transparent 60%),
         var(--paper);
     color: var(--ink);
-    font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
 }
 
 html[data-theme="signal"] .gate-field { color: var(--muted); }
