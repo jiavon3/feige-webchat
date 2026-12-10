@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>登录 · 飞鸽</title>
-    <link rel="icon" href="/favicon.png?v=2" type="image/png">
+    <link rel="icon" href="favicon.png?v=2" type="image/png">
     <script>
         (function () {
             var match = document.cookie.match(/(?:^|; )feige-theme=([^;]*)/);
@@ -13,11 +13,11 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="gate gate-dove gate-login">
 <section class="gate-brand">
-    <img class="gate-hero-mark" src="/favicon.png?v=2" alt="飞鸽">
+    <img class="gate-hero-mark" src="favicon.png?v=2" alt="飞鸽">
     <p class="gate-brand-name">飞鸽</p>
     <p class="gate-tagline"><span>局域网即时通信 · 简单安全高效</span></p>
     <p class="gate-sub">专为局域网打造的畅聊工具</p>
@@ -62,7 +62,7 @@
         </div>
         <div class="gate-panel-inner">
         <p id="error" class="error" hidden>用户名或密码错误</p>
-        <form method="post" action="/login" aria-label="登录">
+        <form method="post" action="login" aria-label="登录">
             <label class="gate-field">用户名
                 <span class="gate-input">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.2 18.5c1.2-2.6 3.2-3.8 5.8-3.8s4.6 1.2 5.8 3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -84,12 +84,12 @@
                 登录
             </button>
         </form>
-        <p class="switch">还没有账号？<a href="/register">立即注册 &gt;</a></p>
+        <p class="switch">还没有账号？<a href="register">立即注册 &gt;</a></p>
         </div>
     </div>
 </main>
-<script src="/js/csrf.js"></script>
-<script src="/js/theme.js"></script>
-<script src="/js/gate-dove.js"></script>
+<script src="js/csrf.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/gate-dove.js"></script>
 </body>
 </html>

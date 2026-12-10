@@ -30,8 +30,15 @@ public class StartupLogger implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         String port = environment.getProperty("local.server.port", environment.getProperty("server.port", "8080"));
+        String context = environment.getProperty("server.servlet.context-path", "");
+        if (!context.isEmpty() && !context.startsWith("/")) {
+            context = "/" + context;
+        }
+        if ("/".equals(context)) {
+            context = "";
+        }
         log.info("数据目录: {}", new File(dataDir).getAbsolutePath());
-        log.info("本机访问: http://127.0.0.1:{}", port);
+        log.info("本机访问: http://127.0.0.1:{}{}", port, context);
         try {
             Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
             while (interfaces != null && interfaces.hasMoreElements()) {
@@ -43,7 +50,7 @@ public class StartupLogger implements ApplicationRunner {
                 while (addresses.hasMoreElements()) {
                     InetAddress address = addresses.nextElement();
                     if (address instanceof Inet4Address) {
-                        log.info("局域网访问: http://{}:{}", address.getHostAddress(), port);
+                        log.info("局域网访问: http://{}:{}{}", address.getHostAddress(), port, context);
                     }
                 }
             }

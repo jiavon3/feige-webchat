@@ -72,6 +72,8 @@
     var pendingFiles = [];
     var MAX_IMAGES = 9;
     var MAX_FILES = 20;
+    var MAX_FILE_BYTES = 1024 * 1024 * 1024;
+    var MAX_FILE_LABEL = "1GB";
     var FONT_KEY = "feige.composerFont";
     var FONT_SIZES = [
         {id: "sm", label: "小", size: "15px"},
@@ -145,9 +147,9 @@
         options.credentials = "same-origin";
         options.headers = options.headers || {};
         options.headers["X-XSRF-TOKEN"] = readCsrf();
-        return fetch(url, options).then(function (response) {
+        return fetch(appPath(url), options).then(function (response) {
             if (response.status === 401) {
-                location.href = "/login";
+                location.href = appPath("/login");
                 return Promise.reject(new Error("未登录"));
             }
             return response;
@@ -271,7 +273,7 @@
 
     function avatarInner(user) {
         if (user.avatar) {
-            return "<img src='" + escapeHtml(user.avatar) + "' alt=''>";
+            return "<img src='" + escapeHtml(appPath(user.avatar)) + "' alt=''>";
         }
         var name = user.nickname || user.username || "";
         var initial = name.trim().charAt(0).toUpperCase() || "?";
@@ -326,12 +328,13 @@
             return "<div class='recalled'>" + escapeHtml(message.senderName) + "撤回了一条消息</div>";
         }
         if (message.kind === "IMAGE") {
-            return "<a class='image-link' href='/api/files/" + message.id + "' target='_blank' rel='noopener'>"
-                + "<img class='chat-image' src='/api/files/" + message.id + "' alt='" + escapeHtml(message.body || "图片") + "'>"
+            var fileUrl = appPath("/api/files/" + message.id);
+            return "<a class='image-link' href='" + fileUrl + "' target='_blank' rel='noopener'>"
+                + "<img class='chat-image' src='" + fileUrl + "' alt='" + escapeHtml(message.body || "图片") + "'>"
                 + "</a>";
         }
         if (message.kind === "FILE") {
-            return "<a href='/api/files/" + message.id + "'>" + escapeHtml(message.body) + "</a> · "
+            return "<a href='" + appPath("/api/files/" + message.id) + "'>" + escapeHtml(message.body) + "</a> · "
                 + sizeLabel(message.sizeBytes || 0);
         }
         return "<div class='bubble-text'>" + escapeHtml(message.body) + "</div>";
@@ -552,7 +555,7 @@
     function connect() {
         if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
         var protocol = location.protocol === "https:" ? "wss" : "ws";
-        ws = new WebSocket(protocol + "://" + location.host + "/ws");
+        ws = new WebSocket(protocol + "://" + location.host + appPath("/ws"));
         ws.onopen = function () {
             retry = 1000;
             setConnected(true);
@@ -753,7 +756,7 @@
                 skipped += 1;
                 return;
             }
-            if (file.size > 100 * 1024 * 1024 || file.size === 0) {
+            if (file.size > MAX_FILE_BYTES || file.size === 0) {
                 skipped += 1;
                 return;
             }
@@ -812,7 +815,7 @@
         imageInput.value = "";
         var skipped = 0;
         Array.prototype.forEach.call(fileList, function (file) {
-            if (!file || file.size === 0 || file.size > 100 * 1024 * 1024) {
+            if (!file || file.size === 0 || file.size > MAX_FILE_BYTES) {
                 skipped += 1;
                 return;
             }
@@ -823,8 +826,8 @@
             pendingFiles.push(file);
         });
         renderAttachments();
-        if (skipped && pendingFiles.length) flash("已添加部分文件，单个不超过 100MB，最多 " + MAX_FILES + " 个");
-        else if (skipped) flash("请选择有效文件，单个不超过 100MB，最多 " + MAX_FILES + " 个");
+        if (skipped && pendingFiles.length) flash("已添加部分文件，单个不超过 " + MAX_FILE_LABEL + "，最多 " + MAX_FILES + " 个");
+        else if (skipped) flash("请选择有效文件，单个不超过 " + MAX_FILE_LABEL + "，最多 " + MAX_FILES + " 个");
         else flash("");
     }
 
@@ -1078,7 +1081,7 @@
                 var btn = document.createElement("button");
                 btn.type = "button";
                 btn.title = name;
-                btn.innerHTML = "<img src='/avatars/" + escapeHtml(name) + "' alt=''>";
+                btn.innerHTML = "<img src='" + escapeHtml(appPath("/avatars/" + name)) + "' alt=''>";
                 btn.addEventListener("click", function () {
                     selectBuiltinAvatar(name);
                 });
@@ -1107,7 +1110,7 @@
     function uploadAvatar(file) {
         var data = new FormData();
         data.append("file", file);
-        fetch("/api/me/avatar", {
+        fetch(appPath("/api/me/avatar"), {
             method: "POST",
             credentials: "same-origin",
             headers: {"X-XSRF-TOKEN": readCsrf()},
@@ -1296,10 +1299,10 @@
         }
         if (pendingFiles.length) {
             var invalid = pendingFiles.some(function (file) {
-                return !file || file.size === 0 || file.size > 100 * 1024 * 1024;
+                return !file || file.size === 0 || file.size > MAX_FILE_BYTES;
             });
             if (invalid) {
-                flash("每个文件不能为空，且不能超过 100MB");
+                flash("每个文件不能为空，且不能超过 " + MAX_FILE_LABEL);
                 return;
             }
             uploadSequentially(pendingFiles.slice(), "file").then(function () {

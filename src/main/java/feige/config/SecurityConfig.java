@@ -13,6 +13,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
@@ -49,7 +50,7 @@ public class SecurityConfig {
                 .and()
                 .exceptionHandling()
                 .authenticationEntryPoint((request, response, authException) -> {
-                    String uri = request.getRequestURI();
+                    String uri = withoutContextPath(request);
                     if (uri.startsWith("/api/") || "/ws".equals(uri)) {
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED).commence(request, response, authException);
                     } else {
@@ -57,7 +58,7 @@ public class SecurityConfig {
                     }
                 })
                 .accessDeniedHandler((request, response, accessDeniedException) -> {
-                    if (request.getRequestURI().startsWith("/api/")) {
+                    if (withoutContextPath(request).startsWith("/api/")) {
                         writeJson(response, 403, "没有权限");
                         return;
                     }
@@ -70,5 +71,15 @@ public class SecurityConfig {
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");
         response.getWriter().write("{\"message\":\"" + message + "\"}");
+    }
+
+    /** 去掉 /feige 之类的上下文路径，只留下应用内路径。 */
+    private static String withoutContextPath(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        if (contextPath != null && !contextPath.isEmpty() && uri.startsWith(contextPath)) {
+            return uri.substring(contextPath.length());
+        }
+        return uri;
     }
 }

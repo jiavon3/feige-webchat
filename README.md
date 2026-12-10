@@ -11,7 +11,7 @@
 ## 功能特性
 
 - **大厅群聊 + 一对一私聊**：所有登录用户都在大厅；点击联系人发起私聊，同一对用户只有一条私聊会话。
-- **消息**：文本（最多 2000 字）、图片（jpeg/png/gif/webp）、文件（单个最大 100MB）；一次可发送最多 9 张图片或 20 个文件。
+- **消息**：文本（最多 2000 字）、图片（jpeg/png/gif/webp）、文件（单个最大 1GB）；一次可发送最多 9 张图片或 20 个文件。
 - **引用与撤回**：可引用同会话内的消息；自己的消息在 2 分钟内可撤回，撤回后文件同步删除。
 - **实时体验**：WebSocket 推送新消息、撤回、已读、在线状态和资料变更；多标签页保持一致。
 - **个人资料**：修改昵称、选择 16 款内置头像、上传自定义头像（≤2MB）、修改密码。
@@ -67,11 +67,13 @@ mvn spring-boot:run
 
 ```text
 数据目录: /path/to/feige/target/data
-本机访问: http://127.0.0.1:8080
-局域网访问: http://192.168.1.10:8080
+本机访问: http://127.0.0.1:8080/feige
+局域网访问: http://192.168.1.10:8080/feige
 ```
 
 浏览器打开对应地址即可。服务默认监听 `0.0.0.0`，同一局域网的设备可直接访问。
+
+> 应用默认部署在 `/feige` 上下文路径下（见下方「配置」），不再直接占用根路径；需要挂在根路径时启动加 `--server.servlet.context-path=` 或设置环境变量 `CONTEXT_PATH=`。
 
 > 同一时间只能运行一个实例：H2 文件数据库会加文件锁。`start.sh` 会检测已有进程并提示先停止。
 
@@ -86,7 +88,7 @@ mvn spring-boot:run
 
 ## 使用说明
 
-1. **注册**：打开 `/register`，用户名 2–20 位字母、数字或汉字（`admin` 保留），密码 6–64 位。注册成功会回到登录页。
+1. **注册**：打开 `/feige/register`，用户名 2–20 位字母、数字或汉字（`admin` 保留），密码 6–64 位。注册成功会回到登录页。
 2. **大厅**：登录后默认进入大厅，所有在线用户都能看到大厅消息。
 3. **私聊**：点击左侧联系人即可开始私聊；顶部标题显示对方昵称或用户名。
 4. **发送附件**：输入框工具栏可发送图片或任意文件；也可以直接粘贴图片。文件消息点击后下载。
@@ -118,12 +120,13 @@ data/
 | 配置 | 默认值 | 说明 |
 | --- | --- | --- |
 | `server.port` | `8080` | 端口，也可用 `PORT` 环境变量或 `--server.port` 覆盖 |
+| `server.servlet.context-path` | `/feige` | 上下文路径，可用 `CONTEXT_PATH` 环境变量或 `--server.servlet.context-path` 覆盖，设为空则挂在根路径 |
 | `server.servlet.session.timeout` | `24h` | 会话空闲过期时间 |
-| `spring.servlet.multipart.max-file-size` | `100MB` | 单个上传文件上限 |
-| `spring.servlet.multipart.max-request-size` | `100MB` | 单次请求上限 |
+| `spring.servlet.multipart.max-file-size` | `1GB` | 单个上传文件上限 |
+| `spring.servlet.multipart.max-request-size` | `1GB` | 单次请求上限 |
 | `spring.jpa.hibernate.ddl-auto` | `update` | H2 表结构自动升级 |
 
-前端还有一组交互限制（单文件 100MB、一次最多 9 张图片 / 20 个文件、文本 2000 字），修改时请同步后端校验：`ChatService.MAX_TEXT`、`FileStorage.MAX_BYTES` 以及 `chat.js` 中的常量。
+前端还有一组交互限制（单文件 1GB、一次最多 9 张图片 / 20 个文件、文本 2000 字），修改时请同步后端校验：`ChatService.MAX_TEXT`、`FileStorage.MAX_BYTES` 以及 `chat.js` 中的常量。
 
 ## 项目结构
 
@@ -147,6 +150,8 @@ pom.xml
 ```
 
 ## 接口概览
+
+下表路径相对上下文路径 `/feige`，例如 `/api/me` 实际访问的是 `/feige/api/me`。
 
 ### HTTP
 
@@ -176,7 +181,7 @@ pom.xml
 
 ### WebSocket
 
-地址：`/ws`，握手需要已登录 Session 且来源同源。
+地址：`/feige/ws`（相对上下文路径为 `/ws`），握手需要已登录 Session 且来源同源。
 
 客户端发送：
 

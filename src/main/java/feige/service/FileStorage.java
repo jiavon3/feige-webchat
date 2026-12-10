@@ -13,8 +13,8 @@ import java.util.UUID;
 @Component
 public class FileStorage {
 
-    public static final long MAX_BYTES = 100L * 1024L * 1024L;
-    public static final String TOO_BIG = "文件不能超过 100MB";
+    public static final long MAX_BYTES = 1024L * 1024L * 1024L;
+    public static final String TOO_BIG = "文件不能超过 1GB";
     public static final String EMPTY = "不能上传空文件";
     public static final String MISSING = "文件已不存在";
     private static final String UUID_PATTERN =

@@ -12,7 +12,7 @@ function applyTheme(theme) {
     }
 }
 
-fetch("/api/theme", {credentials: "same-origin"}).then(function (response) {
+fetch(appPath("/api/theme"), {credentials: "same-origin"}).then(function (response) {
     if (!response.ok) return;
     return response.json().then(function (body) {
         applyTheme(body.theme);

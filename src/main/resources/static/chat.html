@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>飞鸽</title>
-    <link rel="icon" href="/favicon.png?v=2" type="image/png">
+    <link rel="icon" href="favicon.png?v=2" type="image/png">
     <script>
         (function () {
             var match = document.cookie.match(/(?:^|; )feige-theme=([^;]*)/);
@@ -13,14 +13,14 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <div class="app">
     <aside>
         <div class="brand">
-            <a class="brand-lockup" href="/chat">
-                <img class="brand-mark" src="/favicon.png?v=2" alt="">
+            <a class="brand-lockup" href="chat">
+                <img class="brand-mark" src="favicon.png?v=2" alt="">
                 <span class="brand-text">
                     <span class="mark">飞鸽</span>
                     <span class="brand-tag">局域网 · 即时通信</span>
@@ -53,7 +53,7 @@
                     <button id="adminMenuBtn" type="button" data-action="admin" hidden>管理设置</button>
                 </div>
             </div>
-            <form method="post" action="/logout">
+            <form method="post" action="logout">
                 <input type="hidden" name="_csrf">
                 <button class="text" type="submit">退出</button>
             </form>
@@ -222,8 +222,8 @@
     </div>
 </div>
 <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
-<script src="/js/csrf.js"></script>
-<script src="/js/theme.js"></script>
-<script src="/js/chat.js"></script>
+<script src="js/csrf.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/chat.js"></script>
 </body>
 </html>

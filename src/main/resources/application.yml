@@ -2,6 +2,8 @@ server:
   port: ${PORT:8080}
   address: 0.0.0.0
   servlet:
+    # 部署在 /feige 之下，避免直接占用根路径；可用 CONTEXT_PATH 覆盖
+    context-path: ${CONTEXT_PATH:/feige}
     session:
       # 空闲一天后才过期；不设 cookie max-age，关浏览器即清会话
       timeout: 24h
@@ -28,8 +30,9 @@ spring:
     time-zone: UTC
   servlet:
     multipart:
-      max-file-size: 100MB
-      max-request-size: 100MB
+      # 单个文件上限 1GB；默认会把大文件落盘到临时目录，不会整个读进内存
+      max-file-size: 1GB
+      max-request-size: 1GB
 
 logging:
   level:

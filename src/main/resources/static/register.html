@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>注册 · 飞鸽</title>
-    <link rel="icon" href="/favicon.png?v=2" type="image/png">
+    <link rel="icon" href="favicon.png?v=2" type="image/png">
     <script>
         (function () {
             var match = document.cookie.match(/(?:^|; )feige-theme=([^;]*)/);
@@ -13,11 +13,11 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="gate gate-dove">
 <section class="gate-brand">
-    <img class="gate-hero-mark" src="/favicon.png?v=2" alt="飞鸽">
+    <img class="gate-hero-mark" src="favicon.png?v=2" alt="飞鸽">
     <p class="gate-brand-name">飞鸽</p>
     <p class="gate-tagline"><span>局域网即时通信 · 简单安全高效</span></p>
     <p class="gate-sub">专为局域网打造的畅聊工具</p>
@@ -83,13 +83,13 @@
                 注册
             </button>
         </form>
-        <p class="switch">已有账号？<a href="/login">立即登录 &gt;</a></p>
+        <p class="switch">已有账号？<a href="login">立即登录 &gt;</a></p>
         </div>
     </div>
 </main>
-<script src="/js/csrf.js"></script>
-<script src="/js/theme.js"></script>
-<script src="/js/gate-dove.js"></script>
+<script src="js/csrf.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/gate-dove.js"></script>
 <script>
     (function () {
         var form = document.getElementById("form");
@@ -111,7 +111,7 @@
                 username: form.username.value,
                 password: form.password.value
             };
-            fetch("/api/register", {
+            fetch(appPath("/api/register"), {
                 method: "POST",
                 credentials: "same-origin",
                 headers: {
@@ -121,7 +121,7 @@
                 body: JSON.stringify(body)
             }).then(function (response) {
                 if (response.status === 201) {
-                    location.href = "/login";
+                    location.href = appPath("/login");
                     return;
                 }
                 return response.json().then(function (payload) {

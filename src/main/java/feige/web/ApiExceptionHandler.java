@@ -20,7 +20,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Map<String, String>> tooBig() {
-        return body(HttpStatus.BAD_REQUEST, "文件不能超过 100MB");
+        return body(HttpStatus.BAD_REQUEST, "文件不能超过 1GB");
     }
 
     private static ResponseEntity<Map<String, String>> body(HttpStatus status, String message) {
