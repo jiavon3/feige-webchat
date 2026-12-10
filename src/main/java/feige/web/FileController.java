@@ -5,6 +5,7 @@ import feige.service.ApiException;
 import feige.service.ChatService;
 import feige.service.Download;
 import feige.service.FileStorage;
+import feige.service.FolderEntry;
 import feige.service.MessageFanout;
 import feige.service.MessageView;
 import org.springframework.core.io.FileSystemResource;
@@ -22,7 +23,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 public class FileController {
@@ -65,6 +69,31 @@ public class FileController {
         return view;
     }
 
+    @PostMapping("/api/conversations/{id}/folders")
+    public MessageView uploadFolder(@AuthenticationPrincipal FeigeUser user,
+                                    @PathVariable("id") long conversationId,
+                                    @RequestParam(value = "files", required = false) List<MultipartFile> files,
+                                    @RequestParam(value = "paths", required = false) List<String> paths,
+                                    @RequestParam(value = "name", required = false) String name,
+                                    @RequestParam(value = "quoteMessageId", required = false) Long quoteMessageId)
+            throws IOException {
+        if (files == null || files.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, FileStorage.EMPTY);
+        }
+        List<FolderEntry> entries = new ArrayList<FolderEntry>();
+        for (int i = 0; i < files.size(); i++) {
+            MultipartFile file = files.get(i);
+            if (file == null || file.isEmpty()) {
+                continue;
+            }
+            String path = paths != null && i < paths.size() ? paths.get(i) : file.getOriginalFilename();
+            entries.add(new MultipartFolderEntry(path, file));
+        }
+        MessageView view = chats.saveFolder(user.getId(), conversationId, name, entries, quoteMessageId);
+        fanout.deliver(view);
+        return view;
+    }
+
     @GetMapping("/api/files/{messageId}")
     public ResponseEntity<Resource> download(@AuthenticationPrincipal FeigeUser user,
                                              @PathVariable long messageId) throws IOException {
@@ -79,6 +108,26 @@ public class FileController {
                 .contentType(mediaType)
                 .contentLength(download.getFile().length())
                 .body(new FileSystemResource(download.getFile()));
+    }
+
+    private static final class MultipartFolderEntry implements FolderEntry {
+        private final String path;
+        private final MultipartFile file;
+
+        private MultipartFolderEntry(String path, MultipartFile file) {
+            this.path = path;
+            this.file = file;
+        }
+
+        @Override
+        public String getPath() {
+            return path;
+        }
+
+        @Override
+        public InputStream open() throws IOException {
+            return file.getInputStream();
+        }
     }
 
     private static String guessImageType(String name) {

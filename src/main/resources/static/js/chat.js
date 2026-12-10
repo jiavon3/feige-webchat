@@ -27,6 +27,7 @@
     var form = document.getElementById("composer");
     var text = document.getElementById("text");
     var fileInput = document.getElementById("file");
+    var folderInput = document.getElementById("folder");
     var imageInput = document.getElementById("image");
     var fileName = document.getElementById("fileName");
     var attachPreview = document.getElementById("attachPreview");
@@ -86,8 +87,11 @@
     var adminCryptoSave = document.getElementById("adminCryptoSave");
     var pendingImages = [];
     var pendingFiles = [];
+    var pendingFolders = [];
     var MAX_IMAGES = 9;
     var MAX_FILES = 20;
+    var MAX_FOLDERS = 10;
+    var MAX_FOLDER_FILES = 500;
     var MAX_FILE_BYTES = 1024 * 1024 * 1024;
     var MAX_FILE_LABEL = "1GB";
     var FONT_KEY = "feige.composerFont";
@@ -241,6 +245,7 @@
         quoteWho.textContent = message.senderName;
         if (message.kind === "IMAGE") quoteText.textContent = "[图片]";
         else if (message.kind === "FILE") quoteText.textContent = "[文件] " + message.body;
+        else if (message.kind === "FOLDER") quoteText.textContent = "[文件夹] " + message.body;
         else quoteText.textContent = message.body;
         quoteBar.hidden = false;
     }
@@ -352,6 +357,11 @@
         if (message.kind === "FILE") {
             return "<a href='" + appPath("/api/files/" + message.id) + "'>" + escapeHtml(message.body) + "</a> · "
                 + sizeLabel(message.sizeBytes || 0);
+        }
+        if (message.kind === "FOLDER") {
+            return "<a class='folder-link' href='" + appPath("/api/files/" + message.id) + "'>"
+                + "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7.5A2 2 0 0 1 5.5 5.5h3.2l1.8 2h8A2 2 0 0 1 20.5 9.5v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linejoin='round'/></svg>"
+                + escapeHtml(message.body) + "</a> · " + sizeLabel(message.sizeBytes || 0);
         }
         return "<div class='bubble-text'>" + escapeHtml(message.body) + "</div>";
     }
@@ -564,6 +574,7 @@
         status.textContent = "连接已断开，正在重连";
         text.disabled = !connected;
         fileInput.disabled = !connected;
+        folderInput.disabled = !connected;
         imageInput.disabled = !connected;
         form.querySelector("button[type='submit']").disabled = !connected;
     }
@@ -703,8 +714,10 @@
         });
         pendingImages = [];
         pendingFiles = [];
+        pendingFolders = [];
         imageInput.value = "";
         fileInput.value = "";
+        folderInput.value = "";
         fileName.textContent = "";
         attachThumbs.innerHTML = "";
         attachPreview.hidden = true;
@@ -712,12 +725,44 @@
 
     function renderAttachments() {
         attachThumbs.innerHTML = "";
-        if (!pendingImages.length && !pendingFiles.length) {
+        if (!pendingImages.length && !pendingFiles.length && !pendingFolders.length) {
             attachPreview.hidden = true;
             fileName.textContent = "";
             return;
         }
         attachPreview.hidden = false;
+        if (pendingFolders.length) {
+            fileName.textContent = "";
+            pendingFolders.forEach(function (folder, index) {
+                var chip = document.createElement("div");
+                chip.className = "attach-file attach-folder";
+                var icon = document.createElement("span");
+                icon.className = "attach-folder-icon";
+                icon.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 7.5A2 2 0 0 1 5.5 5.5h3.2l1.8 2h8A2 2 0 0 1 20.5 9.5v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linejoin='round'/></svg>";
+                var name = document.createElement("span");
+                name.className = "attach-file-name";
+                name.textContent = folder.name;
+                name.title = folder.name;
+                var meta = document.createElement("span");
+                meta.className = "attach-folder-meta";
+                meta.textContent = folder.entries.length + " 个文件 · " + sizeLabel(folder.size);
+                var remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "remove";
+                remove.textContent = "×";
+                remove.setAttribute("aria-label", "移除文件夹 " + folder.name);
+                remove.addEventListener("click", function () {
+                    pendingFolders.splice(index, 1);
+                    renderAttachments();
+                });
+                chip.appendChild(icon);
+                chip.appendChild(name);
+                chip.appendChild(meta);
+                chip.appendChild(remove);
+                attachThumbs.appendChild(chip);
+            });
+            return;
+        }
         if (pendingFiles.length) {
             fileName.textContent = "";
             pendingFiles.forEach(function (file, index) {
@@ -786,7 +831,9 @@
         });
         if (added) {
             pendingFiles = [];
+            pendingFolders = [];
             fileInput.value = "";
+            folderInput.value = "";
             renderAttachments();
             flash("");
         }
@@ -823,12 +870,45 @@
         return chain;
     }
 
+    function uploadFolder(conversationId, folder, quoteId) {
+        var data = new FormData();
+        folder.entries.forEach(function (entry) {
+            data.append("files", entry.file, entry.file.name);
+            data.append("paths", entry.path);
+        });
+        data.append("name", folder.name);
+        if (quoteId) data.append("quoteMessageId", quoteId);
+        return api("/api/conversations/" + conversationId + "/folders", {method: "POST", body: data})
+                .then(function (response) {
+                    if (!response.ok) {
+                        return response.json().then(function (body) {
+                            return Promise.reject(new Error(body.message || "上传失败"));
+                        });
+                    }
+                    return response.json();
+                });
+    }
+
+    function uploadFolders(folders) {
+        var conversationId = activeId;
+        var quoteId = quoteTarget ? quoteTarget.id : null;
+        var chain = Promise.resolve();
+        folders.forEach(function (folder, index) {
+            chain = chain.then(function () {
+                return uploadFolder(conversationId, folder, index === 0 ? quoteId : null);
+            });
+        });
+        return chain;
+    }
+
     function addPendingFiles(fileList) {
         pendingImages.forEach(function (item) {
             if (item.url) URL.revokeObjectURL(item.url);
         });
         pendingImages = [];
+        pendingFolders = [];
         imageInput.value = "";
+        folderInput.value = "";
         var skipped = 0;
         Array.prototype.forEach.call(fileList, function (file) {
             if (!file || file.size === 0 || file.size > MAX_FILE_BYTES) {
@@ -860,6 +940,196 @@
             addImageFiles(imageInput.files);
             imageInput.value = "";
         }
+    });
+
+    // 选择文件夹：webkitRelativePath 形如 "根目录/sub/a.txt"，根目录名作为文件夹名
+    folderInput.addEventListener("change", function () {
+        var list = folderInput.files;
+        if (!list || !list.length) {
+            folderInput.value = "";
+            return;
+        }
+        // 先复制成数组，再清空 input：清空会同时把 FileList 变成空
+        var chosen = [];
+        for (var i = 0; i < list.length; i++) chosen.push(list[i]);
+        folderInput.value = "";
+        var roots = {};
+        var order = [];
+        chosen.forEach(function (file) {
+            var relative = file.webkitRelativePath || file.name;
+            var parts = relative.split("/");
+            var rootName = parts.length > 1 ? parts.shift() : "文件夹";
+            if (!roots[rootName]) {
+                roots[rootName] = {name: rootName, entries: [], size: 0};
+                order.push(rootName);
+            }
+            var folder = roots[rootName];
+            folder.entries.push({path: parts.join("/") || file.name, file: file});
+            folder.size += file.size;
+        });
+        addFolders(order.map(function (name) { return roots[name]; }));
+    });
+
+    // 图片走缩略图、其余走附件；两者混在一起时整体按附件处理（与粘贴行为一致）
+    function handleIncomingFiles(fileList) {
+        var files = Array.prototype.slice.call(fileList);
+        if (!files.length) {
+            flash("没有可添加的文件");
+            return;
+        }
+        if (files.every(isImageFile)) addImageFiles(files);
+        else addPendingFiles(files);
+    }
+
+    // 文件夹作为整体待发送：一个目录对应一条文件夹消息
+    function addFolders(folders) {
+        pendingImages.forEach(function (item) {
+            if (item.url) URL.revokeObjectURL(item.url);
+        });
+        pendingImages = [];
+        pendingFiles = [];
+        imageInput.value = "";
+        fileInput.value = "";
+        var skipped = 0;
+        folders.forEach(function (folder) {
+            if (!folder.entries.length
+                    || folder.entries.length > MAX_FOLDER_FILES
+                    || folder.size > MAX_FILE_BYTES
+                    || folder.size === 0
+                    || pendingFolders.length >= MAX_FOLDERS) {
+                skipped += 1;
+                return;
+            }
+            pendingFolders.push(folder);
+        });
+        renderAttachments();
+        if (skipped) {
+            flash("文件夹为空或超过限制：每个不超过 " + MAX_FILE_LABEL + " / " + MAX_FOLDER_FILES + " 个文件，最多 " + MAX_FOLDERS + " 个文件夹");
+        } else {
+            flash("");
+        }
+    }
+
+    function isFileDrag(event) {
+        var types = event.dataTransfer && event.dataTransfer.types;
+        if (!types) return false;
+        for (var i = 0; i < types.length; i++) {
+            if (types[i] === "Files") return true;
+        }
+        return false;
+    }
+
+    // 拖入文件夹时保持整体结构：每个顶层目录成为一个文件夹附件
+    function collectDroppedFiles(dataTransfer, callback) {
+        var result = {files: [], folders: []};
+        var items = dataTransfer.items;
+        if (!items || !items.length) {
+            result.files = Array.prototype.slice.call(dataTransfer.files || []);
+            callback(result);
+            return;
+        }
+        var directories = [];
+        for (var i = 0; i < items.length; i++) {
+            if (items[i].kind !== "file") continue;
+            var entry = items[i].webkitGetAsEntry ? items[i].webkitGetAsEntry() : null;
+            if (entry && entry.isDirectory) {
+                directories.push(entry);
+            } else {
+                var file = items[i].getAsFile();
+                if (file) result.files.push(file);
+            }
+        }
+        if (!directories.length) {
+            callback(result);
+            return;
+        }
+        var pending = directories.length;
+        directories.forEach(function (directory) {
+            var folder = {name: directory.name, entries: [], size: 0};
+            walkFolder(directory, "", folder.entries, function () {
+                folder.entries.forEach(function (item) { folder.size += item.file.size; });
+                result.folders.push(folder);
+                pending -= 1;
+                if (pending === 0) callback(result);
+            });
+        });
+    }
+
+    function walkFolder(directory, basePath, entries, done) {
+        readAllEntries(directory.createReader(), [], function (children) {
+            if (!children.length) {
+                done();
+                return;
+            }
+            var pending = children.length;
+            children.forEach(function (child) {
+                var finished = false;
+                function finishedChild() {
+                    if (finished) return;
+                    finished = true;
+                    pending -= 1;
+                    if (pending === 0) done();
+                }
+                if (child.isFile) {
+                    child.file(function (file) {
+                        entries.push({path: basePath + file.name, file: file});
+                        finishedChild();
+                    }, finishedChild);
+                } else if (child.isDirectory) {
+                    walkFolder(child, basePath + child.name + "/", entries, finishedChild);
+                } else {
+                    finishedChild();
+                }
+            });
+        });
+    }
+
+    function readAllEntries(reader, accumulated, callback) {
+        // readEntries 每次最多返回 100 项，要一直读到空为止
+        reader.readEntries(function (batch) {
+            if (!batch.length) {
+                callback(accumulated);
+                return;
+            }
+            readAllEntries(reader, accumulated.concat(Array.prototype.slice.call(batch)), callback);
+        }, function () {
+            callback(accumulated);
+        });
+    }
+
+    var dragDepth = 0;
+
+    form.addEventListener("dragenter", function (event) {
+        if (!isFileDrag(event)) return;
+        event.preventDefault();
+        dragDepth += 1;
+        form.classList.add("drop-active");
+    });
+    form.addEventListener("dragover", function (event) {
+        if (!isFileDrag(event)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+    });
+    form.addEventListener("dragleave", function (event) {
+        if (!isFileDrag(event)) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) form.classList.remove("drop-active");
+    });
+    form.addEventListener("drop", function (event) {
+        if (!isFileDrag(event)) return;
+        event.preventDefault();
+        dragDepth = 0;
+        form.classList.remove("drop-active");
+        collectDroppedFiles(event.dataTransfer, function (result) {
+            if (result.folders.length) {
+                addFolders(result.folders);
+                if (result.files.length) flash("文件夹和文件不能同时发送，已忽略 " + result.files.length + " 个文件");
+            } else if (result.files.length) {
+                handleIncomingFiles(result.files);
+            } else {
+                flash("没有可添加的文件");
+            }
+        });
     });
 
     function readFontPrefs() {
@@ -1439,9 +1709,7 @@
         }
         if (!files.length) return;
         event.preventDefault();
-        var onlyImages = files.every(isImageFile);
-        if (onlyImages) addImageFiles(files);
-        else addPendingFiles(files);
+        handleIncomingFiles(files);
     });
 
     text.addEventListener("keydown", function (event) {
@@ -1456,6 +1724,15 @@
         flash("");
         if (!ws || ws.readyState !== 1) return;
         closePopovers();
+        if (pendingFolders.length) {
+            uploadFolders(pendingFolders.slice()).then(function () {
+                clearAttachment();
+                clearQuote();
+            }).catch(function (err) {
+                flash(err.message || "上传失败");
+            });
+            return;
+        }
         if (pendingImages.length) {
             var files = pendingImages.map(function (item) { return item.file; });
             uploadSequentially(files, "image").then(function () {

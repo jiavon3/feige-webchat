@@ -17,7 +17,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -28,6 +30,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @Service
 public class ChatService {
@@ -38,6 +42,7 @@ public class ChatService {
     public static final String RECALL_TOO_LATE = "超过两分钟，无法撤回";
     public static final String RECALL_NOT_OWNER = "只能撤回自己的消息";
     public static final String BAD_QUOTE = "无法引用该消息";
+    public static final String EMPTY_FOLDER = "文件夹为空";
     public static final String NOT_IMAGE = "请选择图片文件";
     public static final int MAX_TEXT = 2000;
     public static final int DEFAULT_PAGE = 50;
@@ -138,6 +143,45 @@ public class ChatService {
             throw new ApiException(HttpStatus.BAD_REQUEST, NOT_IMAGE);
         }
         return saveBinary(senderId, conversationId, originalName, input, quoteMessageId, MessageKind.IMAGE);
+    }
+
+    /** 整个文件夹作为一条消息：所有文件按相对路径打进一个 zip 保存。 */
+    @Transactional
+    public MessageView saveFolder(long senderId, long conversationId, String folderName,
+                                  List<FolderEntry> entries, Long quoteMessageId) {
+        if (entries == null || entries.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, EMPTY_FOLDER);
+        }
+        UserAccount sender = requireUser(senderId);
+        Conversation conversation = requireConversation(conversationId);
+        assertAccess(senderId, conversation);
+        Long quoteId = resolveQuote(conversationId, quoteMessageId);
+        String stored = files.saveZip(new FileStorage.ZipContent() {
+            @Override
+            public void writeTo(ZipOutputStream out) throws IOException {
+                for (FolderEntry entry : entries) {
+                    ZipEntry zipEntry = new ZipEntry(zipPath(entry.getPath()));
+                    zipEntry.setTime(System.currentTimeMillis());
+                    out.putNextEntry(zipEntry);
+                    try (InputStream input = entry.open()) {
+                        byte[] buffer = new byte[64 * 1024];
+                        int read;
+                        while ((read = input.read(buffer)) != -1) {
+                            out.write(buffer, 0, read);
+                        }
+                    }
+                    out.closeEntry();
+                }
+            }
+        });
+        try {
+            ChatMessage saved = saveMessage(conversation, sender, MessageKind.FOLDER,
+                    folderDisplayName(folderName), stored, files.require(stored).length(), quoteId);
+            return toView(saved);
+        } catch (RuntimeException ex) {
+            files.deleteQuietly(stored);
+            throw ex;
+        }
     }
 
     @Transactional
@@ -243,11 +287,17 @@ public class ChatService {
         if (message.isRecalled()) {
             throw new ApiException(HttpStatus.NOT_FOUND, FileStorage.MISSING);
         }
-        if (message.getKind() != MessageKind.FILE && message.getKind() != MessageKind.IMAGE) {
+        if (message.getKind() != MessageKind.FILE && message.getKind() != MessageKind.IMAGE
+                && message.getKind() != MessageKind.FOLDER) {
             throw new ApiException(HttpStatus.NOT_FOUND, FileStorage.MISSING);
         }
         assertAccess(userId, message.getConversation());
-        return new Download(files.require(message.getStoredName()), message.getBody(),
+        String name = message.getBody();
+        if (message.getKind() == MessageKind.FOLDER
+                && (name == null || !name.toLowerCase(Locale.ROOT).endsWith(".zip"))) {
+            name = (name == null ? "文件夹" : name) + ".zip";
+        }
+        return new Download(files.require(message.getStoredName()), name,
                 message.getKind() == MessageKind.IMAGE);
     }
 
@@ -405,8 +455,40 @@ public class ChatService {
         if (quoted.getKind() == MessageKind.FILE) {
             return "[文件] " + quoted.getBody();
         }
+        if (quoted.getKind() == MessageKind.FOLDER) {
+            return "[文件夹] " + quoted.getBody();
+        }
         String text = quoted.getBody() == null ? "" : quoted.getBody();
         return text.length() > 80 ? text.substring(0, 80) + "…" : text;
+    }
+
+    /** zip 内路径：去掉开头的 /、反斜杠和 ..，避免解压时跑到目录外。 */
+    static String zipPath(String raw) {
+        StringBuilder path = new StringBuilder();
+        String value = raw == null ? "" : raw.replace('\\', '/');
+        for (String part : value.split("/")) {
+            String piece = part.trim();
+            if (piece.isEmpty() || ".".equals(piece) || "..".equals(piece)) {
+                continue;
+            }
+            if (path.length() > 0) {
+                path.append('/');
+            }
+            path.append(piece);
+        }
+        return path.length() == 0 ? "file" : path.toString();
+    }
+
+    private static String folderDisplayName(String name) {
+        String value = name == null ? "" : name.replace('\\', '/').trim();
+        int slash = value.lastIndexOf('/');
+        if (slash >= 0) {
+            value = value.substring(slash + 1).trim();
+        }
+        if (value.isEmpty()) {
+            return "文件夹";
+        }
+        return value.length() > 120 ? value.substring(0, 120) : value;
     }
 
     static String displayName(String original) {

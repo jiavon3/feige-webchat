@@ -4,11 +4,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
+import java.io.BufferedOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.UUID;
+import java.util.zip.ZipOutputStream;
 
 @Component
 public class FileStorage {
@@ -33,6 +36,11 @@ public class FileStorage {
         return directory;
     }
 
+    /** 由调用方把内容写进 zip 流，用于把整个文件夹保存成一个压缩包。 */
+    public interface ZipContent {
+        void writeTo(ZipOutputStream out) throws IOException;
+    }
+
     public String save(InputStream input) {
         String stored = UUID.randomUUID().toString();
         File target = new File(directory, stored);
@@ -42,6 +50,23 @@ public class FileStorage {
             target.delete();
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "文件保存失败");
         }
+        return verify(target);
+    }
+
+    public String saveZip(ZipContent content) {
+        String stored = UUID.randomUUID().toString();
+        File target = new File(directory, stored);
+        try (ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(target)))) {
+            content.writeTo(out);
+        } catch (IOException ex) {
+            target.delete();
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "文件保存失败");
+        }
+        return verify(target);
+    }
+
+    private static String verify(File target) {
+        String stored = target.getName();
         long length = target.length();
         if (length <= 0) {
             target.delete();
