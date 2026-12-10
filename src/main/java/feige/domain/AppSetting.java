@@ -13,7 +13,7 @@ public class AppSetting {
     @Column(name = "setting_key", nullable = false, length = 32)
     private String settingKey;
 
-    @Column(name = "setting_value", nullable = false, length = 32)
+    @Column(name = "setting_value", nullable = false, length = 255)
     private String settingValue;
 
     public AppSetting() {

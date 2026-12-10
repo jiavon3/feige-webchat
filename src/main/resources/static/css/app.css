@@ -255,6 +255,11 @@ button {
     cursor: pointer;
 }
 
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 button.text {
     background: transparent;
     color: var(--sidebar-text);
@@ -371,11 +376,53 @@ aside .me-name {
     font-weight: 600;
     background: transparent;
     border: 0;
-    cursor: pointer;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
+}
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+}
+
+.settings-wrap {
+    position: relative;
+}
+
+aside .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e7f6f1;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+aside .icon-btn:hover,
+aside .icon-btn[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+aside .icon-btn svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+}
+
+.settings-wrap .name-menu {
+    left: auto;
+    right: 0;
 }
 
 .me-wrap {
@@ -704,8 +751,22 @@ main {
     flex: none;
 }
 
-.thread-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+.thread-head {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
 .thread-head h1 { font-size: 24px; margin: 0; }
+.thread-title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+.toolbox-btn {
+    flex: none;
+    margin-top: 2px;
+}
 
 .log {
     flex: 1 1 auto;
@@ -1359,6 +1420,19 @@ html[data-theme="signal"] aside button.text {
 
 html[data-theme="signal"] aside button.text:hover {
     background: rgba(94, 234, 212, 0.08);
+}
+
+html[data-theme="signal"] aside .icon-btn {
+    color: var(--sidebar-text);
+    background: rgba(255, 255, 255, 0.03);
+    border-color: var(--line);
+}
+
+html[data-theme="signal"] aside .icon-btn:hover,
+html[data-theme="signal"] aside .icon-btn[aria-expanded="true"] {
+    background: rgba(94, 234, 212, 0.1);
+    border-color: rgba(94, 234, 212, 0.4);
+    color: var(--seal);
 }
 
 html[data-theme="signal"] .user-bar {
@@ -2220,6 +2294,165 @@ html[data-theme="signal"] .gate-dove .gate-submit:hover {
     color: var(--ink);
 }
 
+.tool-note {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(224, 177, 90, 0.16);
+    color: #8a6a2a;
+    font-size: 13px;
+}
+
+.toolbox-card {
+    max-width: 680px;
+}
+
+.toolbox-head {
+    padding: 22px 24px 18px;
+    background: linear-gradient(135deg, rgba(47, 122, 109, 0.1), transparent 62%);
+}
+
+.toolbox-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+}
+
+.toolbox-badge {
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+.toolbox-body {
+    padding: 22px 24px;
+    gap: 18px;
+}
+
+.crypto-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+}
+
+.crypto-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.crypto-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+}
+
+.crypto-hint {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.crypto-panel textarea {
+    width: 100%;
+    min-height: 132px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.crypto-panel textarea:focus {
+    border-color: var(--seal);
+    box-shadow: 0 0 0 3px rgba(47, 122, 109, 0.12);
+}
+
+.crypto-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.crypto-check input {
+    width: auto;
+    margin: 0;
+}
+
+.crypto-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.crypto-actions .send-btn {
+    align-self: auto;
+    min-width: 112px;
+}
+
+.crypto-secondary {
+    min-width: 112px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.crypto-secondary:hover:not(:disabled) {
+    border-color: var(--seal);
+    color: var(--seal);
+    background: rgba(47, 122, 109, 0.08);
+}
+
+.crypto-error {
+    flex: 1 1 100%;
+}
+
+.crypto-copy {
+    font-size: 13px;
+}
+
+.toolbox-foot {
+    justify-content: space-between;
+    padding: 16px 24px 20px;
+}
+
+.toolbox-foot .modal-sub {
+    max-width: 70%;
+}
+
+.section-head .send-btn {
+    align-self: center;
+}
+
 .admin-body {
     gap: 18px;
 }
@@ -2584,4 +2817,24 @@ html[data-theme="signal"] .field input {
 html[data-theme="signal"] .field input:focus {
     border-color: var(--seal);
     box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.12);
+}
+
+html[data-theme="signal"] .toolbox-head {
+    background: linear-gradient(135deg, rgba(94, 234, 212, 0.08), transparent 62%);
+}
+
+html[data-theme="signal"] .crypto-panel textarea {
+    background: rgba(94, 234, 212, 0.04);
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+html[data-theme="signal"] .crypto-panel textarea:focus {
+    border-color: var(--seal);
+    box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.12);
+}
+
+html[data-theme="signal"] .tool-note {
+    background: rgba(224, 177, 90, 0.12);
+    color: #e0b15a;
 }

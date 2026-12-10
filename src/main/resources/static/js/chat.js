@@ -47,6 +47,7 @@
     var avatarGrid = document.getElementById("avatarGrid");
     var avatarUpload = document.getElementById("avatarUpload");
     var nameMenu = document.getElementById("nameMenu");
+    var settingsBtn = document.getElementById("settingsBtn");
     var adminMenuBtn = document.getElementById("adminMenuBtn");
     var adminModal = document.getElementById("adminModal");
     var adminClose = document.getElementById("adminClose");
@@ -68,6 +69,21 @@
     var passwordCancel = document.getElementById("passwordCancel");
     var passwordClose = document.getElementById("passwordClose");
     var passwordError = document.getElementById("passwordError");
+    var toolboxBtn = document.getElementById("toolboxBtn");
+    var toolboxModal = document.getElementById("toolboxModal");
+    var toolboxClose = document.getElementById("toolboxClose");
+    var cryptoInput = document.getElementById("cryptoInput");
+    var cryptoOutput = document.getElementById("cryptoOutput");
+    var cryptoPrefix = document.getElementById("cryptoPrefix");
+    var cryptoEncrypt = document.getElementById("cryptoEncrypt");
+    var cryptoDecrypt = document.getElementById("cryptoDecrypt");
+    var cryptoCopy = document.getElementById("cryptoCopy");
+    var cryptoClear = document.getElementById("cryptoClear");
+    var cryptoError = document.getElementById("cryptoError");
+    var cryptoTip = document.getElementById("cryptoTip");
+    var cryptoCount = document.getElementById("cryptoCount");
+    var adminCryptoKey = document.getElementById("adminCryptoKey");
+    var adminCryptoSave = document.getElementById("adminCryptoSave");
     var pendingImages = [];
     var pendingFiles = [];
     var MAX_IMAGES = 9;
@@ -910,6 +926,7 @@
 
     function setNameMenuOpen(open) {
         nameMenu.hidden = !open;
+        settingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
     }
 
     function setAvatarPickerOpen(open) {
@@ -919,6 +936,7 @@
     function openAdminModal() {
         adminModal.hidden = false;
         loadAdminUsers();
+        loadAdminCrypto();
     }
 
     function closeAdminModal() {
@@ -927,6 +945,139 @@
 
     function showAdminMessage(message) {
         flash(message);
+    }
+
+    var cryptoReady = false;
+    var cryptoBusy = false;
+
+    function openToolbox() {
+        showCryptoError("");
+        toolboxModal.hidden = false;
+        toolboxBtn.setAttribute("aria-expanded", "true");
+        refreshCryptoStatus();
+        cryptoInput.focus();
+    }
+
+    function closeToolbox() {
+        toolboxModal.hidden = true;
+        toolboxBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function refreshCryptoStatus() {
+        api("/api/tools/crypto").then(function (response) {
+            return response.json();
+        }).then(function (body) {
+            cryptoReady = !!body.configured;
+            cryptoTip.hidden = cryptoReady;
+            setCryptoBusy(cryptoBusy);
+        }).catch(function () {});
+    }
+
+    function setCryptoBusy(busy) {
+        cryptoBusy = busy;
+        cryptoEncrypt.disabled = busy || !cryptoReady;
+        cryptoDecrypt.disabled = busy || !cryptoReady;
+    }
+
+    function showCryptoError(message) {
+        cryptoError.textContent = message;
+        cryptoError.hidden = !message;
+    }
+
+    function runCrypto(mode) {
+        var value = cryptoInput.value;
+        if (!value.trim()) {
+            showCryptoError("请输入内容");
+            return;
+        }
+        showCryptoError("");
+        setCryptoBusy(true);
+        var url = mode === "encrypt" ? "/api/tools/crypto/encrypt" : "/api/tools/crypto/decrypt";
+        var payload = mode === "encrypt"
+            ? {text: value, withPrefix: cryptoPrefix.checked}
+            : {text: value};
+        api(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        }).then(function (response) {
+            return response.json().then(function (body) {
+                if (!response.ok) {
+                    showCryptoError(body.message || "操作失败");
+                    return;
+                }
+                cryptoOutput.value = body.result || "";
+            });
+        }).catch(function (err) {
+            showCryptoError(err.message || "操作失败");
+        }).then(function () {
+            setCryptoBusy(false);
+        });
+    }
+
+    function copyCryptoResult() {
+        var value = cryptoOutput.value;
+        if (!value) {
+            flash("没有可复制的结果");
+            return;
+        }
+        function done() {
+            flash("已复制");
+        }
+        function fallback() {
+            cryptoOutput.focus();
+            cryptoOutput.select();
+            try {
+                document.execCommand("copy");
+                done();
+            } catch (ignore) {
+                flash("复制失败，请手动选择");
+            }
+        }
+        // 局域网 HTTP 不是安全上下文，没有 navigator.clipboard，退回 execCommand
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(value).then(done).catch(fallback);
+        } else {
+            fallback();
+        }
+    }
+
+    function clearCrypto() {
+        cryptoInput.value = "";
+        cryptoOutput.value = "";
+        cryptoCount.textContent = "0 字";
+        showCryptoError("");
+        cryptoInput.focus();
+    }
+
+    function loadAdminCrypto() {
+        api("/api/admin/crypto").then(function (response) {
+            return response.json();
+        }).then(function (body) {
+            adminCryptoKey.value = body.key || "";
+        }).catch(function () {});
+    }
+
+    function saveAdminCrypto() {
+        adminCryptoSave.disabled = true;
+        api("/api/admin/crypto", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({key: adminCryptoKey.value})
+        }).then(function (response) {
+            return response.json().then(function (body) {
+                if (!response.ok) {
+                    showAdminMessage(body.message || "保存失败");
+                    return;
+                }
+                adminCryptoKey.value = body.key || "";
+                showAdminMessage(body.key ? "加解密密钥已保存" : "加解密密钥已清空");
+            });
+        }).catch(function (err) {
+            showAdminMessage(err.message || "保存失败");
+        }).then(function () {
+            adminCryptoSave.disabled = false;
+        });
     }
 
     function loadAdminUsers() {
@@ -976,6 +1127,21 @@
     }
 
     adminClose.addEventListener("click", closeAdminModal);
+    toolboxBtn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (toolboxModal.hidden) openToolbox();
+        else closeToolbox();
+    });
+    toolboxClose.addEventListener("click", closeToolbox);
+    cryptoEncrypt.addEventListener("click", function () { runCrypto("encrypt"); });
+    cryptoDecrypt.addEventListener("click", function () { runCrypto("decrypt"); });
+    cryptoInput.addEventListener("input", function () {
+        cryptoCount.textContent = cryptoInput.value.length + " 字";
+    });
+    cryptoCopy.addEventListener("click", copyCryptoResult);
+    cryptoClear.addEventListener("click", clearCrypto);
+    adminCryptoSave.addEventListener("click", saveAdminCrypto);
     adminClear.addEventListener("click", function () {
         if (!confirm("确定清空全部聊天记录和文件吗？账号会保留。")) return;
         api("/api/admin/clear", {method: "POST"}).then(function (response) {
@@ -1199,7 +1365,7 @@
         setNameMenuOpen(false);
         setAvatarPickerOpen(avatarPicker.hidden);
     });
-    meName.addEventListener("click", function (event) {
+    settingsBtn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
         setAvatarPickerOpen(false);
@@ -1233,14 +1399,16 @@
     document.addEventListener("click", function (event) {
         var emojiWrap = emojiToggle.closest(".emoji-wrap");
         var fontWrap = fontToggle.closest(".font-wrap");
-        var meWrap = meName.closest(".me-wrap");
+        var meWrap = meAvatar.closest(".me-wrap");
+        var settingsWrap = settingsBtn.closest(".settings-wrap");
         if (!emojiPanel.hidden && !(emojiWrap && emojiWrap.contains(event.target))) closeEmoji();
         if (!fontPanel.hidden && !(fontWrap && fontWrap.contains(event.target))) closeFont();
-        if (!nameMenu.hidden && !(meWrap && meWrap.contains(event.target))) setNameMenuOpen(false);
+        if (!nameMenu.hidden && !(settingsWrap && settingsWrap.contains(event.target))) setNameMenuOpen(false);
         if (!avatarPicker.hidden && !(meWrap && meWrap.contains(event.target))) setAvatarPickerOpen(false);
         if (!settingsModal.hidden && !settingsModal.querySelector(".modal-card").contains(event.target)) closeSettingsModal();
         if (!passwordModal.hidden && !passwordModal.querySelector(".modal-card").contains(event.target)) closePasswordModal();
         if (!adminModal.hidden && !adminModal.querySelector(".modal-card").contains(event.target)) closeAdminModal();
+        if (!toolboxModal.hidden && !toolboxModal.querySelector(".modal-card").contains(event.target)) closeToolbox();
     });
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
@@ -1248,6 +1416,7 @@
             closeSettingsModal();
             closePasswordModal();
             closeAdminModal();
+            closeToolbox();
         }
     });
 

@@ -4,12 +4,14 @@ import feige.domain.Role;
 import feige.domain.UserAccount;
 import feige.repo.UserAccountRepository;
 import feige.service.AdminService;
+import feige.service.CryptoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
@@ -25,12 +27,30 @@ public class AdminController {
     private final UserAccountRepository users;
     private final SessionTracker sessions;
     private final SocketHub hub;
+    private final CryptoService crypto;
 
-    public AdminController(AdminService admin, UserAccountRepository users, SessionTracker sessions, SocketHub hub) {
+    public AdminController(AdminService admin, UserAccountRepository users, SessionTracker sessions, SocketHub hub,
+                           CryptoService crypto) {
         this.admin = admin;
         this.users = users;
         this.sessions = sessions;
         this.hub = hub;
+        this.crypto = crypto;
+    }
+
+    @GetMapping("/api/admin/crypto")
+    public Map<String, Object> cryptoKey() {
+        Map<String, Object> body = new LinkedHashMap<String, Object>();
+        body.put("key", crypto.key());
+        return body;
+    }
+
+    @PostMapping("/api/admin/crypto")
+    public Map<String, Object> updateCryptoKey(@RequestBody CryptoKeyRequest request) {
+        String key = crypto.saveKey(request == null ? null : request.key);
+        Map<String, Object> body = new LinkedHashMap<String, Object>();
+        body.put("key", key);
+        return body;
     }
 
     @GetMapping("/api/admin/users")
@@ -70,5 +90,9 @@ public class AdminController {
         admin.clear();
         hub.sendToAll(Collections.singletonMap("type", "cleared"));
         return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);
+    }
+
+    public static class CryptoKeyRequest {
+        public String key;
     }
 }
