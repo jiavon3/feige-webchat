@@ -94,6 +94,7 @@ a { color: var(--seal); }
     margin: 18px 0 8px;
     color: #fff;
     font-family: var(--font-serif);
+    font-size: 80px;
     font-size: clamp(64px, 6.4vw, 92px);
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -133,7 +134,8 @@ a { color: var(--seal); }
     border-left: 0;
 }
 .gate-panel-inner {
-    width: min(400px, 100%);
+    width: 100%;
+    max-width: 400px;
 }
 .gate-field {
     display: block;
@@ -281,7 +283,8 @@ button.text {
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    width: min(92vw, 460px);
+    width: 92vw;
+    max-width: 460px;
     transform: translateX(-50%);
     pointer-events: none;
 }
@@ -328,7 +331,9 @@ button.text {
 }
 
 .app {
-    min-height: 100vh;
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
     display: grid;
     grid-template-columns: 280px 1fr;
 }
@@ -343,7 +348,10 @@ aside {
     padding: 18px 14px 16px;
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    height: 100vh;
+    max-height: 100vh;
+    min-height: 0;
+    overflow: visible;
 }
 
 aside .mark {
@@ -555,9 +563,83 @@ aside .icon-btn svg {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    flex: none;
     margin-top: auto;
     padding-top: 14px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+aside .nav-label-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 8px 8px;
+}
+
+aside .nav-label-row .nav-label {
+    margin: 0;
+    flex: none;
+}
+
+.people-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.people-search svg {
+    position: absolute;
+    left: 8px;
+    width: 14px;
+    height: 14px;
+    color: rgba(243, 250, 247, 0.6);
+    pointer-events: none;
+}
+
+aside .people-search input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 4px 6px 4px 24px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: #f3faf7;
+    font-size: 12px;
+    outline: none;
+    box-shadow: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+aside .people-search input::placeholder {
+    color: rgba(243, 250, 247, 0.45);
+}
+
+aside .people-search input:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+aside .people-search input:focus {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(0, 0, 0, 0.18);
+}
+
+/* 浏览器自动填充会强制给输入框刷浅蓝底+黑字，这里覆盖成侧栏的深色风格 */
+aside .people-search input:-webkit-autofill,
+aside .people-search input:-webkit-autofill:hover,
+aside .people-search input:-webkit-autofill:focus,
+aside .people-search input:-webkit-autofill:active {
+    -webkit-text-fill-color: #f3faf7 !important;
+    caret-color: #f3faf7;
+    -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.18) inset !important;
+    box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.18) inset !important;
+    border-color: rgba(255, 255, 255, 0.22);
+    transition: background-color 9999s ease-out 0s;
 }
 
 aside .nav-label {
@@ -712,6 +794,35 @@ aside .people {
     overflow: auto;
     flex: 1;
     min-height: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+aside .people::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+aside .people::-webkit-scrollbar-button {
+    display: none;
+}
+
+aside .people::-webkit-scrollbar-track,
+aside .people::-webkit-scrollbar-track-piece,
+aside .people::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+aside .people::-webkit-scrollbar-thumb {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    background-clip: content-box;
+}
+
+aside .people::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.32);
+    background-clip: content-box;
 }
 
 .badge {
@@ -768,6 +879,10 @@ main {
     margin-top: 2px;
 }
 
+.toolbox-btn[hidden] {
+    display: none !important;
+}
+
 .log {
     flex: 1 1 auto;
     min-height: 0;
@@ -798,6 +913,7 @@ main {
 }
 
 .bubble {
+    max-width: 78%;
     max-width: min(520px, 78%);
     margin: 0 0 16px;
     padding: 12px 14px 6px 14px;
@@ -925,6 +1041,7 @@ main {
 
 .chat-image {
     display: block;
+    max-width: 100%;
     max-width: min(280px, 100%);
     max-height: 220px;
     margin-top: 2px;
@@ -964,7 +1081,10 @@ main {
 .composer.drop-active .composer-shell::after {
     content: "松开以添加附件";
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 5;
     display: flex;
     align-items: center;
@@ -1101,6 +1221,8 @@ main {
     left: 0;
     bottom: calc(100% + 10px);
     z-index: 40;
+    width: 260px;
+    max-width: calc(100vw - 48px);
     width: min(260px, calc(100vw - 48px));
     padding: 12px;
     border: 1px solid var(--line);
@@ -1304,6 +1426,8 @@ main {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 2px;
+    width: 320px;
+    max-width: calc(100vw - 48px);
     width: min(320px, calc(100vw - 48px));
     max-height: 220px;
     overflow: auto;
@@ -1356,8 +1480,8 @@ th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--line); 
 .danger { background: var(--ink); margin-bottom: 16px; }
 
 @media (max-width: 760px) {
-    .app { grid-template-columns: 1fr; }
-    aside { min-height: auto; }
+    .app { height: auto; max-height: none; overflow: visible; grid-template-columns: 1fr; }
+    aside { min-height: auto; height: auto; max-height: none; }
     .people { max-height: 180px; }
 }
 
@@ -1475,6 +1599,58 @@ html[data-theme="signal"] aside button.text {
 
 html[data-theme="signal"] aside button.text:hover {
     background: rgba(94, 234, 212, 0.08);
+}
+
+html[data-theme="signal"] aside .people-search input {
+    background: transparent;
+    border-color: transparent;
+    border-radius: 999px;
+    color: var(--sidebar-text);
+}
+
+html[data-theme="signal"] aside .people-search input:hover {
+    background: rgba(94, 234, 212, 0.06);
+}
+
+html[data-theme="signal"] aside .people-search input:focus {
+    border-color: rgba(94, 234, 212, 0.28);
+    background: rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="signal"] aside .people-search input::placeholder {
+    color: rgba(139, 163, 172, 0.7);
+}
+
+html[data-theme="signal"] aside .people {
+    scrollbar-color: rgba(94, 234, 212, 0.22) transparent;
+}
+
+html[data-theme="signal"] aside .people::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+html[data-theme="signal"] aside .people::-webkit-scrollbar-thumb {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: rgba(94, 234, 212, 0.22);
+    background-clip: content-box;
+}
+
+html[data-theme="signal"] aside .people::-webkit-scrollbar-thumb:hover {
+    background: rgba(94, 234, 212, 0.36);
+    background-clip: content-box;
+}
+
+html[data-theme="signal"] aside .people-search input:-webkit-autofill,
+html[data-theme="signal"] aside .people-search input:-webkit-autofill:hover,
+html[data-theme="signal"] aside .people-search input:-webkit-autofill:focus,
+html[data-theme="signal"] aside .people-search input:-webkit-autofill:active {
+    -webkit-text-fill-color: var(--sidebar-text) !important;
+    caret-color: var(--sidebar-text);
+    -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.35) inset !important;
+    box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.35) inset !important;
+    border-color: rgba(94, 234, 212, 0.28);
 }
 
 html[data-theme="signal"] aside .icon-btn {
@@ -1992,7 +2168,8 @@ html[data-theme="signal"] .gate-panel .gate-input input:focus {
         linear-gradient(165deg, #f7fbf9 0%, #e5f4ef 100%);
 }
 .gate-dove .gate-stage {
-    width: min(420px, 100%);
+    width: 100%;
+    max-width: 420px;
     margin: auto;
     padding: 28px 0;
 }
@@ -2222,7 +2399,10 @@ html[data-theme="signal"] .gate-dove .gate-submit:hover {
 
 .modal {
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2247,6 +2427,7 @@ html[data-theme="signal"] .gate-dove .gate-submit:hover {
 }
 
 .modal-card.wide .modal-body {
+    max-height: 78vh;
     max-height: min(78vh, 720px);
     overflow-y: auto;
 }
@@ -2789,6 +2970,39 @@ html[data-theme="signal"] .gate-dove .gate-submit:hover {
     cursor: default;
 }
 
+.grant-user {
+    margin-right: 8px;
+    padding: 4px 12px;
+    border: 1px solid rgba(47, 122, 109, 0.35);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--seal);
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.grant-user:hover {
+    background: rgba(47, 122, 109, 0.08);
+    border-color: rgba(47, 122, 109, 0.55);
+}
+
+.grant-user.granted {
+    background: var(--seal);
+    border-color: var(--seal);
+    color: #fff;
+}
+
+.grant-user.granted:hover {
+    opacity: 0.85;
+}
+
+.grant-user:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
 .empty-state {
     padding: 22px 0;
     text-align: center;
@@ -2865,6 +3079,23 @@ html[data-theme="signal"] .delete-user {
 html[data-theme="signal"] .delete-user:hover {
     background: rgba(253, 164, 175, 0.1);
     border-color: rgba(253, 164, 175, 0.55);
+}
+
+html[data-theme="signal"] .grant-user {
+    color: var(--seal);
+    background: transparent;
+    border-color: rgba(94, 234, 212, 0.35);
+}
+
+html[data-theme="signal"] .grant-user:hover {
+    background: rgba(94, 234, 212, 0.1);
+    border-color: rgba(94, 234, 212, 0.55);
+}
+
+html[data-theme="signal"] .grant-user.granted {
+    background: var(--seal);
+    border-color: var(--seal);
+    color: #06201c;
 }
 
 html[data-theme="signal"] .modal-card {

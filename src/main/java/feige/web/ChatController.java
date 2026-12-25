@@ -1,6 +1,7 @@
 package feige.web;
 
 import feige.domain.FeigeUser;
+import feige.domain.Role;
 import feige.domain.UserAccount;
 import feige.repo.UserAccountRepository;
 import feige.service.ApiException;
@@ -57,6 +58,7 @@ public class ChatController {
         body.put("nickname", account.getNickname());
         body.put("avatar", profileService.resolveAvatarUrl(account.getAvatar()));
         body.put("role", account.getRole().name());
+        body.put("toolboxAllowed", account.getRole() == Role.ADMIN || account.isToolboxEnabled());
         body.put("hallConversationId", hallId);
         body.put("hallUnreadCount", chats.unreadCount(account.getId(), hallId));
         return body;

@@ -31,6 +31,7 @@ public class SecurityConfig {
         http.authorizeRequests()
                 .antMatchers(HttpMethod.POST, "/api/register").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/theme").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/csrf").permitAll()
                 .antMatchers("/login", "/register", "/css/**", "/js/**", "/avatars/**", "/favicon.svg", "/favicon.png", "/hero-mark.png", "/hero-mark.svg", "/dove-icon.svg").permitAll()
                 .antMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()

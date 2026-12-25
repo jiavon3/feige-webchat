@@ -4,6 +4,7 @@ import feige.domain.Role;
 import feige.domain.UserAccount;
 import feige.repo.UserAccountRepository;
 import feige.service.AdminService;
+import feige.service.ApiException;
 import feige.service.CryptoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -62,8 +63,29 @@ public class AdminController {
             row.put("id", account.getId());
             row.put("username", account.getUsername());
             row.put("createdAt", account.getCreatedAt());
+            row.put("toolboxEnabled", account.isToolboxEnabled());
             body.add(row);
         }
+        return body;
+    }
+
+    @PostMapping("/api/admin/users/{id}/toolbox")
+    public Map<String, Object> updateToolboxPermission(@PathVariable long id,
+                                                       @RequestBody ToolboxPermissionRequest request) {
+        UserAccount account = users.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "用户不存在"));
+        boolean enabled = request != null && request.enabled;
+        account.setToolboxEnabled(enabled);
+        users.save(account);
+        Map<String, Object> event = new LinkedHashMap<String, Object>();
+        event.put("type", "toolbox");
+        event.put("userId", account.getId());
+        event.put("allowed", enabled);
+        hub.sendToUsers(Collections.singletonList(account.getId()), event);
+        Map<String, Object> body = new LinkedHashMap<String, Object>();
+        body.put("id", account.getId());
+        body.put("username", account.getUsername());
+        body.put("toolboxEnabled", enabled);
         return body;
     }
 
@@ -94,5 +116,9 @@ public class AdminController {
 
     public static class CryptoKeyRequest {
         public String key;
+    }
+
+    public static class ToolboxPermissionRequest {
+        public boolean enabled;
     }
 }

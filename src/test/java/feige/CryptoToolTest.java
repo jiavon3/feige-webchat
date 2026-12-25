@@ -59,12 +59,13 @@ class CryptoToolTest extends AbstractFeigeTest {
     }
 
     @Test
-    void adminConfiguresKeyForEveryone() throws Exception {
+    void adminConfiguresKeyAndGrantsToolboxPermission() throws Exception {
         UserAccount user = accountService.register("赵六", "secret1");
         UserAccount admin = userRepository.findByUsernameKey("admin").orElseThrow(AssertionError::new);
 
         mockMvc.perform(get("/api/tools/crypto").with(user(new FeigeUser(user))))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.allowed").value(false))
                 .andExpect(jsonPath("$.configured").value(false));
 
         mockMvc.perform(post("/api/admin/crypto")
@@ -82,8 +83,40 @@ class CryptoToolTest extends AbstractFeigeTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.key").value(EDT_KEY));
 
+        // 密钥配好了，但普通用户默认没有工具箱权限
         mockMvc.perform(get("/api/tools/crypto").with(user(new FeigeUser(user))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.allowed").value(false))
                 .andExpect(jsonPath("$.configured").value(true));
+
+        mockMvc.perform(post("/api/tools/crypto/encrypt")
+                        .contentType("application/json")
+                        .content("{\"text\":\"fdsfdsd\",\"withPrefix\":true}")
+                        .with(user(new FeigeUser(user)))
+                        .with(csrf()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value(feige.web.ToolboxController.NO_PERMISSION));
+
+        // 普通用户不能给自己授权
+        mockMvc.perform(post("/api/admin/users/" + user.getId() + "/toolbox")
+                        .contentType("application/json")
+                        .content("{\"enabled\":true}")
+                        .with(user(new FeigeUser(user)))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+
+        // 管理员授权后可以使用
+        mockMvc.perform(post("/api/admin/users/" + user.getId() + "/toolbox")
+                        .contentType("application/json")
+                        .content("{\"enabled\":true}")
+                        .with(user(new FeigeUser(admin)))
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.toolboxEnabled").value(true));
+
+        mockMvc.perform(get("/api/tools/crypto").with(user(new FeigeUser(user))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.allowed").value(true));
 
         mockMvc.perform(post("/api/tools/crypto/encrypt")
                         .contentType("application/json")
@@ -100,5 +133,21 @@ class CryptoToolTest extends AbstractFeigeTest {
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result").value("fdsfdsd"));
+
+        // 取消授权后立即失效
+        mockMvc.perform(post("/api/admin/users/" + user.getId() + "/toolbox")
+                        .contentType("application/json")
+                        .content("{\"enabled\":false}")
+                        .with(user(new FeigeUser(admin)))
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.toolboxEnabled").value(false));
+
+        mockMvc.perform(post("/api/tools/crypto/decrypt")
+                        .contentType("application/json")
+                        .content("{\"text\":\"ENCRYPT#J9wCCqlPY80=\"}")
+                        .with(user(new FeigeUser(user)))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
     }
 }

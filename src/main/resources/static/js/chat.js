@@ -17,6 +17,7 @@
     var hallButton = document.getElementById("hall");
     var hallBadge = document.getElementById("hallBadge");
     var userBox = document.getElementById("users");
+    var peopleSearch = document.getElementById("peopleSearch");
     var title = document.getElementById("title");
     var faviconLink = document.querySelector('link[rel="icon"]');
     var originalFavicon = faviconLink ? faviconLink.href : null;
@@ -163,14 +164,33 @@
     }
 
     function api(url, options) {
+        return sendApi(url, options, false);
+    }
+
+    function sendApi(url, options, retried) {
         options = options || {};
-        options.credentials = "same-origin";
-        options.headers = options.headers || {};
-        options.headers["X-XSRF-TOKEN"] = readCsrf();
-        return fetch(appPath(url), options).then(function (response) {
+        var method = (options.method || "GET").toUpperCase();
+        var headers = {};
+        if (options.headers) {
+            for (var key in options.headers) {
+                if (Object.prototype.hasOwnProperty.call(options.headers, key)) {
+                    headers[key] = options.headers[key];
+                }
+            }
+        }
+        headers["X-XSRF-TOKEN"] = readCsrf();
+        var request = {method: method, credentials: "same-origin", headers: headers};
+        if (options.body !== undefined) request.body = options.body;
+        return fetch(appPath(url), request).then(function (response) {
             if (response.status === 401) {
                 location.href = appPath("/login");
                 return Promise.reject(new Error("未登录"));
+            }
+            // 旧内核可能丢掉 XSRF cookie：403 时重新取 token 再重试一次
+            if (response.status === 403 && !retried && method !== "GET" && method !== "HEAD") {
+                return refreshCsrf().then(function () {
+                    return sendApi(url, options, true);
+                });
             }
             return response;
         });
@@ -308,17 +328,30 @@
             + escapeHtml(initial) + "</span>";
     }
 
+    function matchesPeople(user, query) {
+        if (!query) return true;
+        var name = (displayName(user) || "").toLowerCase();
+        var username = (user.username || "").toLowerCase();
+        return name.indexOf(query) >= 0 || username.indexOf(query) >= 0;
+    }
+
     function renderUsers() {
         users.sort(function (a, b) {
             if (a.online !== b.online) return a.online ? -1 : 1;
             return displayName(a).localeCompare(displayName(b), "zh");
         });
+        var query = (peopleSearch.value || "").trim().toLowerCase();
         userBox.innerHTML = "";
         if (!users.length) {
             userBox.innerHTML = "<p class='me'>还没有其他用户</p>";
             return;
         }
-        users.forEach(function (user) {
+        var visible = users.filter(function (user) { return matchesPeople(user, query); });
+        if (!visible.length) {
+            userBox.innerHTML = "<p class='me'>没有找到匹配的联系人</p>";
+            return;
+        }
+        visible.forEach(function (user) {
             var button = document.createElement("button");
             button.type = "button";
             button.className = "person" + (activeId === user.conversationId ? " active" : "");
@@ -692,6 +725,12 @@
                 showConversation(me.hallConversationId, "大厅");
             }
             if (data.type === "theme") applyTheme(data.theme);
+            if (data.type === "toolbox") {
+                if (me && data.userId === me.id) {
+                    toolboxBtn.hidden = !data.allowed;
+                    if (!data.allowed && !toolboxModal.hidden) closeToolbox();
+                }
+            }
         };
     }
 
@@ -1217,6 +1256,7 @@
         flash(message);
     }
 
+    var cryptoAllowed = false;
     var cryptoReady = false;
     var cryptoBusy = false;
 
@@ -1237,8 +1277,13 @@
         api("/api/tools/crypto").then(function (response) {
             return response.json();
         }).then(function (body) {
-            cryptoReady = !!body.configured;
+            cryptoAllowed = !!body.allowed;
+            cryptoReady = cryptoAllowed && !!body.configured;
+            cryptoTip.textContent = cryptoAllowed
+                ? "管理员尚未配置加解密密钥，暂时无法使用。"
+                : "没有工具箱权限，请联系管理员开通。";
             cryptoTip.hidden = cryptoReady;
+            toolboxBtn.hidden = !cryptoAllowed;
             setCryptoBusy(cryptoBusy);
         }).catch(function () {});
     }
@@ -1388,6 +1433,34 @@
                         button.textContent = "删除";
                     });
                 });
+                var grant = document.createElement("button");
+                grant.type = "button";
+                grant.className = "grant-user" + (user.toolboxEnabled ? " granted" : "");
+                grant.textContent = user.toolboxEnabled ? "已授权工具箱" : "赋权工具箱";
+                grant.title = user.toolboxEnabled ? "点击取消工具箱权限" : "点击开通工具箱权限";
+                grant.addEventListener("click", function () {
+                    grant.disabled = true;
+                    api("/api/admin/users/" + user.id + "/toolbox", {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({enabled: !user.toolboxEnabled})
+                    }).then(function (response) {
+                        if (!response.ok) {
+                            return response.json().then(function (body) {
+                                showAdminMessage(body.message || "操作失败");
+                                grant.disabled = false;
+                            });
+                        }
+                        return response.json().then(function (body) {
+                            showAdminMessage(user.username + (body.toolboxEnabled ? " 已开通工具箱权限" : " 已取消工具箱权限"));
+                            loadAdminUsers();
+                        });
+                    }).catch(function (err) {
+                        showAdminMessage(err.message || "操作失败");
+                        grant.disabled = false;
+                    });
+                });
+                tr.lastChild.appendChild(grant);
                 tr.lastChild.appendChild(button);
                 adminRows.appendChild(tr);
             });
@@ -1469,6 +1542,9 @@
                 renderMe();
                 closeSettingsModal();
             });
+        }).catch(function (err) {
+            settingsError.textContent = err.message || "保存失败";
+            settingsError.hidden = false;
         });
     }
 
@@ -1540,18 +1616,15 @@
                 renderMe();
                 setAvatarPickerOpen(false);
             });
+        }).catch(function (err) {
+            flash(err.message || "设置失败");
         });
     }
 
     function uploadAvatar(file) {
         var data = new FormData();
         data.append("file", file);
-        fetch(appPath("/api/me/avatar"), {
-            method: "POST",
-            credentials: "same-origin",
-            headers: {"X-XSRF-TOKEN": readCsrf()},
-            body: data
-        }).then(function (response) {
+        api("/api/me/avatar", {method: "POST", body: data}).then(function (response) {
             if (!response.ok) {
                 return response.json().then(function (body) { flash(body.message || "上传失败"); });
             }
@@ -1560,6 +1633,8 @@
                 renderMe();
                 setAvatarPickerOpen(false);
             });
+        }).catch(function (err) {
+            flash(err.message || "上传失败");
         });
     }
 
@@ -1768,6 +1843,8 @@
         clearQuote();
     });
 
+    peopleSearch.addEventListener("input", renderUsers);
+
     hallButton.addEventListener("click", function () {
         showConversation(me.hallConversationId, "大厅");
     });
@@ -1775,6 +1852,7 @@
     api("/api/me").then(function (response) { return response.json(); }).then(function (profile) {
         me = profile;
         hallUnread = profile.hallUnreadCount || 0;
+        toolboxBtn.hidden = !profile.toolboxAllowed;
         renderMe();
         loadBuiltinAvatars();
         if (profile.role === "ADMIN") adminMenuBtn.hidden = false;

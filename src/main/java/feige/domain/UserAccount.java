@@ -40,6 +40,10 @@ public class UserAccount {
     @Column(nullable = false)
     private Instant createdAt;
 
+    /** 工具箱使用权限，默认不开放；仅管理员可授予。 */
+    @Column(name = "toolbox_enabled")
+    private Boolean toolboxEnabled;
+
     public UserAccount() {
     }
 
@@ -97,5 +101,13 @@ public class UserAccount {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public boolean isToolboxEnabled() {
+        return Boolean.TRUE.equals(toolboxEnabled);
+    }
+
+    public void setToolboxEnabled(boolean toolboxEnabled) {
+        this.toolboxEnabled = toolboxEnabled;
     }
 }

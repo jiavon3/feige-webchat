@@ -78,7 +78,8 @@ public class ProfileService {
         if (contentType == null || !ALLOWED_IMAGE_TYPES.contains(contentType.toLowerCase())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, AVATAR_TYPE_INVALID);
         }
-        UserAccount account = users.findById(userId).orElseThrow();
+        UserAccount account = users.findById(userId).orElseThrow(
+                () -> new ApiException(HttpStatus.NOT_FOUND, "用户不存在"));
         String stored = save(file);
         try {
             return saveAvatar(account, CUSTOM_PREFIX + stored);
@@ -89,7 +90,8 @@ public class ProfileService {
     }
 
     public UserAccount updateProfile(Long userId, String nickname, String avatar) {
-        UserAccount account = users.findById(userId).orElseThrow();
+        UserAccount account = users.findById(userId).orElseThrow(
+                () -> new ApiException(HttpStatus.NOT_FOUND, "用户不存在"));
         if (nickname != null) {
             account.setNickname(normalizeNickname(nickname));
         }
@@ -107,7 +109,8 @@ public class ProfileService {
     }
 
     public void changePassword(Long userId, String currentPassword, String newPassword) {
-        UserAccount account = users.findById(userId).orElseThrow();
+        UserAccount account = users.findById(userId).orElseThrow(
+                () -> new ApiException(HttpStatus.NOT_FOUND, "用户不存在"));
         if (!passwordEncoder.matches(currentPassword, account.getPasswordHash())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, PASSWORD_WRONG);
         }
