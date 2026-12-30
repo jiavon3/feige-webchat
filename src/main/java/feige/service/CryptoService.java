@@ -49,7 +49,7 @@ public class CryptoService {
         return !key().isEmpty();
     }
 
-    /** 空串表示清除密钥，也就是关闭工具箱加解密。 */
+    /** 空串表示清除密钥，也就是关闭文本加解密。 */
     @Transactional
     public String saveKey(String key) {
         String value = key == null ? "" : key.trim();

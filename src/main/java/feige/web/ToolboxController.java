@@ -19,7 +19,7 @@ import java.util.Map;
 @RestController
 public class ToolboxController {
 
-    public static final String NO_PERMISSION = "没有工具箱权限，请联系管理员开通";
+    public static final String NO_PERMISSION = "没有文本加解密权限，请联系管理员开通";
 
     private final CryptoService crypto;
     private final UserAccountRepository users;

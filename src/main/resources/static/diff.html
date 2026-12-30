@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>文本比对 · 飞鸽</title>
+    <link rel="icon" href="favicon.png?v=2" type="image/png">
+    <script>
+        (function () {
+            var match = document.cookie.match(/(?:^|; )feige-theme=([^;]*)/);
+            var theme = match ? decodeURIComponent(match[1]) : "classic";
+            if (theme !== "classic" && theme !== "signal") theme = "classic";
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/diff.css">
+</head>
+<body class="diff-page">
+<div class="tc-shell">
+    <header class="tc-header">
+        <a class="tc-brand" href="chat">
+            <img class="tc-brand-mark" src="favicon.png?v=2" alt="">
+            <span class="tc-brand-text">
+                <strong>飞鸽</strong>
+                <span>局域网 · 即时通信</span>
+            </span>
+        </a>
+        <div class="tc-center">
+            <h1 class="tc-heading">文本比对</h1>
+            <div class="tc-filter" id="tcFilter" role="group" aria-label="显示范围">
+                <button type="button" class="tc-filter-btn active" data-filter="all">全部</button>
+                <button type="button" class="tc-filter-btn" data-filter="diff">差别</button>
+                <button type="button" class="tc-filter-btn" data-filter="same">相同</button>
+            </div>
+        </div>
+        <div class="tc-header-actions">
+            <button id="tcEditBtn" class="tc-btn" type="button" hidden>编辑文本</button>
+            <button id="tcRun" class="tc-btn primary" type="button">比对</button>
+        </div>
+    </header>
+
+    <div id="tcNotice" class="tc-notice" hidden></div>
+
+    <div class="tc-workspace">
+        <section class="tc-pane" id="tcLeftPane">
+            <div class="tc-pane-head">
+                <span class="tc-pane-title">左侧文本</span>
+                <span class="tc-file-name" id="tcLeftFileName">未选择文件</span>
+                <label class="tc-file-pick">选择文件<input id="tcLeftFile" type="file"></label>
+                <button type="button" class="tc-side-clear" id="tcClearLeft">清空</button>
+            </div>
+            <div class="tc-pane-body">
+                <div class="tc-edit" id="tcLeftEdit">
+                    <div class="tc-gutter"><div class="tc-gutter-inner" id="tcLeftGutter"></div></div>
+                    <textarea id="tcLeftInput" class="tc-textarea" wrap="off" spellcheck="false" placeholder="在此粘贴文本，或选择文件"></textarea>
+                </div>
+                <div class="tc-result" id="tcLeftResult" hidden>
+                    <div class="tc-space" id="tcLeftSpace"><div class="tc-window" id="tcLeftWindow"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="tc-rail" id="tcRail" title="点击跳到差异位置">
+            <div class="tc-rail-thumb" id="tcRailThumb"></div>
+            <div class="tc-rail-marks" id="tcRailMarks"></div>
+            <button type="button" class="tc-pin tc-pin-prev" id="tcPrev" title="上一条差异" aria-label="上一条差异">▲</button>
+            <button type="button" class="tc-pin tc-pin-next" id="tcNext" title="下一条差异" aria-label="下一条差异">▼</button>
+        </div>
+
+        <section class="tc-pane" id="tcRightPane">
+            <div class="tc-pane-head">
+                <span class="tc-pane-title">右侧文本</span>
+                <span class="tc-file-name" id="tcRightFileName">未选择文件</span>
+                <label class="tc-file-pick">选择文件<input id="tcRightFile" type="file"></label>
+                <button type="button" class="tc-side-clear" id="tcClearRight">清空</button>
+            </div>
+            <div class="tc-pane-body">
+                <div class="tc-edit" id="tcRightEdit">
+                    <div class="tc-gutter"><div class="tc-gutter-inner" id="tcRightGutter"></div></div>
+                    <textarea id="tcRightInput" class="tc-textarea" wrap="off" spellcheck="false" placeholder="在此粘贴文本，或选择文件"></textarea>
+                </div>
+                <div class="tc-result" id="tcRightResult" hidden>
+                    <div class="tc-space" id="tcRightSpace"><div class="tc-window" id="tcRightWindow"></div></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="tc-foot">
+        <span>总行数 <b id="tcStatRows">0</b></span>
+        <span>相同 <b id="tcStatEqual">0</b></span>
+        <span>差异 <b id="tcStatDiff">0</b></span>
+        <span class="tc-stat-detail" id="tcStatDetail"></span>
+        <span class="tc-foot-spacer"></span>
+        <span class="tc-foot-hint">Ctrl / ⌘ + Enter 快速比对</span>
+    </footer>
+</div>
+<script src="js/csrf.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/diff.js"></script>
+</body>
+</html>

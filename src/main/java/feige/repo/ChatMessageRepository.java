@@ -49,4 +49,31 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> 
     long countUnreadAfter(@Param("conversationId") long conversationId,
                           @Param("userId") long userId,
                           @Param("afterId") long afterId);
+
+    @Query("select m from ChatMessage m where m.conversation.id = :conversationId "
+            + "and m.recalled = false and locate(lower(:query), lower(m.body)) > 0 "
+            + "order by m.id desc")
+    List<ChatMessage> searchLatest(@Param("conversationId") long conversationId,
+                                   @Param("query") String query,
+                                   Pageable pageable);
+
+    @Query("select m from ChatMessage m where m.conversation.id = :conversationId "
+            + "and m.recalled = false and locate(lower(:query), lower(m.body)) > 0 "
+            + "and m.id < :beforeId order by m.id desc")
+    List<ChatMessage> searchBefore(@Param("conversationId") long conversationId,
+                                   @Param("query") String query,
+                                   @Param("beforeId") long beforeId,
+                                   Pageable pageable);
+
+    @Query("select m from ChatMessage m where m.conversation.id = :conversationId "
+            + "and m.id <= :messageId order by m.id desc")
+    List<ChatMessage> findLatestUpTo(@Param("conversationId") long conversationId,
+                                     @Param("messageId") long messageId,
+                                     Pageable pageable);
+
+    @Query("select m from ChatMessage m where m.conversation.id = :conversationId "
+            + "and m.id > :messageId order by m.id asc")
+    List<ChatMessage> findAfter(@Param("conversationId") long conversationId,
+                                @Param("messageId") long messageId,
+                                Pageable pageable);
 }

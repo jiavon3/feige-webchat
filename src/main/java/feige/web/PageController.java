@@ -33,4 +33,9 @@ public class PageController {
     public String chat() {
         return "forward:/chat.html";
     }
+
+    @GetMapping("/diff")
+    public String diff() {
+        return "forward:/diff.html";
+    }
 }

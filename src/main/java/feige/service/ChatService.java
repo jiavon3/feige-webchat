@@ -262,6 +262,67 @@ public class ChatService {
     }
 
     @Transactional(readOnly = true)
+    public SearchPage search(long userId, long conversationId, String query, Long beforeId, int limit) {
+        Conversation conversation = requireConversation(conversationId);
+        assertAccess(userId, conversation);
+        String keyword = query == null ? "" : query.trim();
+        if (keyword.isEmpty()) {
+            return new SearchPage(Collections.<MessageView>emptyList(), false);
+        }
+        int pageSize = limit <= 0 ? 30 : Math.min(limit, 100);
+        List<ChatMessage> page;
+        if (beforeId == null) {
+            page = messages.searchLatest(conversationId, keyword, PageRequest.of(0, pageSize + 1));
+        } else {
+            page = messages.searchBefore(conversationId, keyword, beforeId, PageRequest.of(0, pageSize + 1));
+        }
+        boolean hasMore = page.size() > pageSize;
+        if (hasMore) {
+            page = new ArrayList<ChatMessage>(page.subList(0, pageSize));
+        }
+        List<MessageView> views = new ArrayList<MessageView>();
+        for (ChatMessage message : page) {
+            views.add(toView(message));
+        }
+        return new SearchPage(views, hasMore);
+    }
+
+    @Transactional(readOnly = true)
+    public MessageWindow around(long userId, long conversationId, long messageId, int before, int after) {
+        Conversation conversation = requireConversation(conversationId);
+        assertAccess(userId, conversation);
+        ChatMessage target = messages.findById(messageId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "消息不存在"));
+        if (target.getConversation().getId() != conversationId) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "消息不存在");
+        }
+        int beforeCount = before <= 0 ? 25 : Math.min(before, 100);
+        int afterCount = after <= 0 ? 25 : Math.min(after, 100);
+        List<ChatMessage> older = messages.findLatestUpTo(conversationId, messageId,
+                PageRequest.of(0, beforeCount + 2));
+        boolean hasOlder = older.size() > beforeCount + 1;
+        if (hasOlder) {
+            older = new ArrayList<ChatMessage>(older.subList(0, beforeCount + 1));
+        }
+        List<ChatMessage> newer = messages.findAfter(conversationId, messageId,
+                PageRequest.of(0, afterCount + 1));
+        boolean hasNewer = newer.size() > afterCount;
+        if (hasNewer) {
+            newer = new ArrayList<ChatMessage>(newer.subList(0, afterCount));
+        }
+        List<ChatMessage> combined = new ArrayList<ChatMessage>();
+        for (int i = older.size() - 1; i >= 0; i--) {
+            combined.add(older.get(i));
+        }
+        combined.addAll(newer);
+        List<MessageView> views = new ArrayList<MessageView>();
+        for (ChatMessage message : combined) {
+            views.add(toView(message));
+        }
+        return new MessageWindow(views, hasOlder, hasNewer);
+    }
+
+    @Transactional(readOnly = true)
     public int unreadCount(long userId, long conversationId) {
         ConversationMember membership = members.findByConversation_IdAndUser_Id(conversationId, userId)
                 .orElse(null);

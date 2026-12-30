@@ -10,8 +10,10 @@ import feige.service.ConversationView;
 import feige.service.HistoryPage;
 import feige.service.MessageFanout;
 import feige.service.MessageView;
+import feige.service.MessageWindow;
 import feige.service.PresenceService;
 import feige.service.ProfileService;
+import feige.service.SearchPage;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -88,6 +90,24 @@ public class ChatController {
                                 @RequestParam(value = "beforeId", required = false) Long beforeId,
                                 @RequestParam(value = "limit", defaultValue = "50") int limit) {
         return chats.history(user.getId(), id, beforeId, limit);
+    }
+
+    @GetMapping("/api/conversations/{id}/messages/search")
+    public SearchPage search(@AuthenticationPrincipal FeigeUser user,
+                             @PathVariable("id") long id,
+                             @RequestParam(value = "q", required = false) String query,
+                             @RequestParam(value = "beforeId", required = false) Long beforeId,
+                             @RequestParam(value = "limit", defaultValue = "30") int limit) {
+        return chats.search(user.getId(), id, query, beforeId, limit);
+    }
+
+    @GetMapping("/api/conversations/{id}/messages/around")
+    public MessageWindow around(@AuthenticationPrincipal FeigeUser user,
+                                @PathVariable("id") long id,
+                                @RequestParam("messageId") long messageId,
+                                @RequestParam(value = "before", defaultValue = "25") int before,
+                                @RequestParam(value = "after", defaultValue = "25") int after) {
+        return chats.around(user.getId(), id, messageId, before, after);
     }
 
     @PostMapping("/api/conversations/{id}/read")

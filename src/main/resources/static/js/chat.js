@@ -8,10 +8,18 @@
     var retry = 1000;
     var reconnectTimer = null;
     var titleTimer = null;
+    var pageFocused = true;
     var quoteTarget = null;
     var hasMore = false;
     var oldestId = null;
     var historySeq = 0;
+    var searchSeq = 0;
+    var searchTimer = null;
+    var searchResults = [];
+    var searchBeforeId = null;
+    var searchHasMore = false;
+    var searchActiveIndex = -1;
+    var searchQuery = "";
     var RECALL_MS = 2 * 60 * 1000;
 
     var hallButton = document.getElementById("hall");
@@ -40,6 +48,14 @@
     var fontSizeChips = document.getElementById("fontSizeChips");
     var fontStyleChips = document.getElementById("fontStyleChips");
     var clearConversationBtn = document.getElementById("clearConversation");
+    var chatSearchWrap = document.getElementById("chatSearchWrap");
+    var chatSearchToggle = document.getElementById("chatSearchToggle");
+    var chatSearchPanel = document.getElementById("chatSearchPanel");
+    var chatSearchInput = document.getElementById("chatSearchInput");
+    var chatSearchClose = document.getElementById("chatSearchClose");
+    var chatSearchMeta = document.getElementById("chatSearchMeta");
+    var chatSearchResults = document.getElementById("chatSearchResults");
+    var chatSearchMore = document.getElementById("chatSearchMore");
     var quoteBar = document.getElementById("quoteBar");
     var quoteWho = document.getElementById("quoteWho");
     var quoteText = document.getElementById("quoteText");
@@ -72,8 +88,70 @@
     var passwordClose = document.getElementById("passwordClose");
     var passwordError = document.getElementById("passwordError");
     var toolboxBtn = document.getElementById("toolboxBtn");
+    var toolboxWrap = document.getElementById("toolboxWrap");
+    var toolboxMenu = document.getElementById("toolboxMenu");
+    var toolboxCryptoItem = document.getElementById("toolboxCryptoItem");
     var toolboxModal = document.getElementById("toolboxModal");
     var toolboxClose = document.getElementById("toolboxClose");
+    var formatModal = document.getElementById("formatModal");
+    var formatClose = document.getElementById("formatClose");
+    var formatType = document.getElementById("formatType");
+    var formatInput = document.getElementById("formatInput");
+    var formatCount = document.getElementById("formatCount");
+    var formatRun = document.getElementById("formatRun");
+    var formatError = document.getElementById("formatError");
+    var formatCopy = document.getElementById("formatCopy");
+    var formatClear = document.getElementById("formatClear");
+    var encodeModal = document.getElementById("encodeModal");
+    var encodeClose = document.getElementById("encodeClose");
+    var encodeType = document.getElementById("encodeType");
+    var encodeInput = document.getElementById("encodeInput");
+    var encodeCount = document.getElementById("encodeCount");
+    var encodeBtn = document.getElementById("encodeBtn");
+    var encodeDecodeBtn = document.getElementById("encodeDecodeBtn");
+    var encodeError = document.getElementById("encodeError");
+    var encodeOutput = document.getElementById("encodeOutput");
+    var encodeCopy = document.getElementById("encodeCopy");
+    var encodeClear = document.getElementById("encodeClear");
+    var cleanModal = document.getElementById("cleanModal");
+    var cleanClose = document.getElementById("cleanClose");
+    var cleanInput = document.getElementById("cleanInput");
+    var cleanCount = document.getElementById("cleanCount");
+    var cleanTrim = document.getElementById("cleanTrim");
+    var cleanEmpty = document.getElementById("cleanEmpty");
+    var cleanUnique = document.getElementById("cleanUnique");
+    var cleanSort = document.getElementById("cleanSort");
+    var cleanNumber = document.getElementById("cleanNumber");
+    var cleanRun = document.getElementById("cleanRun");
+    var cleanError = document.getElementById("cleanError");
+    var cleanCopy = document.getElementById("cleanCopy");
+    var cleanStats = document.getElementById("cleanStats");
+    var cleanClear = document.getElementById("cleanClear");
+    var tsModal = document.getElementById("tsModal");
+    var tsClose = document.getElementById("tsClose");
+    var tsInput = document.getElementById("tsInput");
+    var tsToDateBtn = document.getElementById("tsToDateBtn");
+    var tsDateError = document.getElementById("tsDateError");
+    var tsDateOutput = document.getElementById("tsDateOutput");
+    var tsDateInput = document.getElementById("tsDateInput");
+    var tsToStampBtn = document.getElementById("tsToStampBtn");
+    var tsStampError = document.getElementById("tsStampError");
+    var tsToStampOutput = document.getElementById("tsToStampOutput");
+    var tsClear = document.getElementById("tsClear");
+    var pwdModal = document.getElementById("pwdModal");
+    var pwdClose = document.getElementById("pwdClose");
+    var pwdLength = document.getElementById("pwdLength");
+    var pwdUpper = document.getElementById("pwdUpper");
+    var pwdLower = document.getElementById("pwdLower");
+    var pwdDigit = document.getElementById("pwdDigit");
+    var pwdSymbol = document.getElementById("pwdSymbol");
+    var pwdGenerate = document.getElementById("pwdGenerate");
+    var pwdError = document.getElementById("pwdError");
+    var pwdOutput = document.getElementById("pwdOutput");
+    var pwdCopy = document.getElementById("pwdCopy");
+    var pwdUuidGenerate = document.getElementById("pwdUuidGenerate");
+    var pwdUuid = document.getElementById("pwdUuid");
+    var pwdUuidCopy = document.getElementById("pwdUuidCopy");
     var cryptoInput = document.getElementById("cryptoInput");
     var cryptoOutput = document.getElementById("cryptoOutput");
     var cryptoPrefix = document.getElementById("cryptoPrefix");
@@ -231,33 +309,74 @@
         img.src = originalFavicon || "/favicon.png?v=2";
     }
 
+    function totalUnread() {
+        var total = hallUnread || 0;
+        for (var i = 0; i < users.length; i++) {
+            total += users[i].unreadCount || 0;
+        }
+        return total;
+    }
+
+    // 兼容 UOS 等旧内核：document.hidden 不可靠时，用焦点状态兜底判断页签是否在后台
+    function pageHidden() {
+        if (document.hidden === true) return true;
+        if (document.visibilityState === "hidden") return true;
+        if (typeof document.hasFocus === "function" && !document.hasFocus()) return true;
+        return !pageFocused;
+    }
+
+    function applyTabTitle(alert) {
+        document.title = alert ? "【新消息】飞鸽" : "飞鸽";
+        if (faviconLink) {
+            faviconLink.href = alert && alertFaviconUrl ? alertFaviconUrl : originalFavicon;
+        }
+    }
+
     function stopTitleFlash() {
         if (titleTimer) {
             clearInterval(titleTimer);
             titleTimer = null;
         }
-        document.title = "飞鸽";
-        if (faviconLink && originalFavicon) {
-            faviconLink.href = originalFavicon;
-        }
+        applyTabTitle(totalUnread() > 0);
     }
 
     function maybeFlashTitle() {
-        if (!document.hidden) return;
+        if (!pageHidden()) {
+            if (!titleTimer) applyTabTitle(totalUnread() > 0);
+            return;
+        }
         if (titleTimer) return;
-        var on = false;
+        var on = true;
+        applyTabTitle(true);
         titleTimer = setInterval(function () {
             on = !on;
-            document.title = on ? "【新消息】飞鸽" : "飞鸽";
-            if (faviconLink) {
-                faviconLink.href = on && alertFaviconUrl ? alertFaviconUrl : originalFavicon;
-            }
+            applyTabTitle(on);
         }, 1000);
-        buildAlertFavicon(function () {});
+        buildAlertFavicon(function () {
+            if (titleTimer) applyTabTitle(on);
+        });
+    }
+
+    function refreshTitleIndicator() {
+        if (titleTimer) return;
+        if (totalUnread() > 0 && pageHidden()) {
+            maybeFlashTitle();
+        } else if (!titleTimer) {
+            applyTabTitle(totalUnread() > 0);
+        }
     }
 
     document.addEventListener("visibilitychange", function () {
-        if (!document.hidden) stopTitleFlash();
+        if (pageHidden()) refreshTitleIndicator();
+        else stopTitleFlash();
+    });
+    window.addEventListener("blur", function () {
+        pageFocused = false;
+        refreshTitleIndicator();
+    });
+    window.addEventListener("focus", function () {
+        pageFocused = true;
+        stopTitleFlash();
     });
 
     function setQuote(message) {
@@ -304,6 +423,7 @@
 
     function renderHallBadge() {
         renderBadge(hallBadge, hallUnread);
+        refreshTitleIndicator();
     }
 
     function displayName(user) {
@@ -344,26 +464,29 @@
         userBox.innerHTML = "";
         if (!users.length) {
             userBox.innerHTML = "<p class='me'>还没有其他用户</p>";
+            refreshTitleIndicator();
             return;
         }
         var visible = users.filter(function (user) { return matchesPeople(user, query); });
         if (!visible.length) {
             userBox.innerHTML = "<p class='me'>没有找到匹配的联系人</p>";
+            refreshTitleIndicator();
             return;
         }
         visible.forEach(function (user) {
             var button = document.createElement("button");
             button.type = "button";
-            button.className = "person" + (activeId === user.conversationId ? " active" : "");
+            button.className = "person" + (user.online ? "" : " offline") + (activeId === user.conversationId ? " active" : "");
             var unread = user.unreadCount || 0;
             button.innerHTML = "<span class='person-avatar'>" + avatarInner(user) + "</span>"
-                + "<span class='person-main'><span class='dot" + (user.online ? " on" : "") + "'></span>"
+                + "<span class='person-main'>"
                 + "<span class='person-name'>" + escapeHtml(displayName(user)) + "</span>"
                 + (unread ? "<span class='badge'>" + escapeHtml(badgeLabel(unread)) + "</span>" : "")
                 + "</span>";
             button.addEventListener("click", function () { openDirect(user); });
             userBox.appendChild(button);
         });
+        refreshTitleIndicator();
     }
 
     function quoteBlock(message) {
@@ -493,6 +616,23 @@
         }
     }
 
+    function ensureLatestButton(show) {
+        var existing = document.getElementById("historyLatest");
+        if (!show) {
+            if (existing) existing.remove();
+            return;
+        }
+        if (!existing) {
+            existing = document.createElement("button");
+            existing.type = "button";
+            existing.id = "historyLatest";
+            existing.className = "history-more";
+            existing.textContent = "回到最新消息";
+            existing.addEventListener("click", function () { loadHistory(); });
+        }
+        log.appendChild(existing);
+    }
+
     function loadHistory() {
         var requestedId = activeId;
         var seq = ++historySeq;
@@ -538,6 +678,7 @@
         hasMore = false;
         oldestId = null;
         clearQuote();
+        resetChatSearch();
     }
 
     function markRead() {
@@ -558,7 +699,7 @@
 
     function bumpUnread(conversationId, senderId) {
         if (!me || senderId === me.id) return;
-        if (conversationId === activeId && !document.hidden) {
+        if (conversationId === activeId && !pageHidden()) {
             markRead();
             return;
         }
@@ -576,7 +717,227 @@
         maybeFlashTitle();
     }
 
+    function searchSnippet(message, query) {
+        var prefix = "";
+        if (message.kind === "IMAGE") prefix = "[图片] ";
+        else if (message.kind === "FILE") prefix = "[文件] ";
+        else if (message.kind === "FOLDER") prefix = "[文件夹] ";
+        var full = prefix + (message.body || "");
+        var maxLen = 160;
+        if (full.length > maxLen) {
+            var lower = full.toLowerCase();
+            var idx = lower.indexOf(query.toLowerCase());
+            var start = idx > 50 ? Math.max(0, idx - 40) : 0;
+            if (start + maxLen > full.length) start = Math.max(0, full.length - maxLen);
+            return (start > 0 ? "…" : "")
+                + highlightSearchText(full.slice(start, start + maxLen), query)
+                + (start + maxLen < full.length ? "…" : "");
+        }
+        return highlightSearchText(full, query);
+    }
+
+    function highlightSearchText(text, query) {
+        if (!query) return escapeHtml(text);
+        var lower = text.toLowerCase();
+        var queryLower = query.toLowerCase();
+        var pos = 0;
+        var html = "";
+        var idx;
+        while ((idx = lower.indexOf(queryLower, pos)) !== -1) {
+            html += escapeHtml(text.slice(pos, idx))
+                + "<mark>" + escapeHtml(text.slice(idx, idx + query.length)) + "</mark>";
+            pos = idx + query.length;
+        }
+        return html + escapeHtml(text.slice(pos));
+    }
+
+    function renderChatSearchResults() {
+        if (!searchResults.length) {
+            chatSearchResults.innerHTML = "";
+            return;
+        }
+        var html = "";
+        for (var i = 0; i < searchResults.length; i++) {
+            var message = searchResults[i];
+            var when = new Date(message.createdAt).toLocaleString();
+            html += "<button type='button' class='chat-search-item"
+                + (i === searchActiveIndex ? " active" : "")
+                + "' data-index='" + i + "'>"
+                + "<span class='chat-search-item-head'><strong>"
+                + escapeHtml(message.senderName || "未知")
+                + "</strong><time>" + escapeHtml(when) + "</time></span>"
+                + "<span class='chat-search-item-body'>" + searchSnippet(message, searchQuery) + "</span>"
+                + "</button>";
+        }
+        chatSearchResults.innerHTML = html;
+    }
+
+    function updateChatSearchMeta(message) {
+        if (message) {
+            chatSearchMeta.textContent = message;
+            return;
+        }
+        if (!searchResults.length) {
+            chatSearchMeta.textContent = "没有找到相关消息";
+            chatSearchMore.hidden = true;
+            return;
+        }
+        var text = "找到 " + searchResults.length + " 条";
+        if (searchHasMore) text += "（可加载更多）";
+        chatSearchMeta.textContent = text;
+        chatSearchMore.hidden = !searchHasMore;
+        chatSearchMore.disabled = false;
+    }
+
+    function runChatSearch(append) {
+        var query = (chatSearchInput.value || "").trim();
+        if (!query) {
+            searchSeq++;
+            searchQuery = "";
+            searchResults = [];
+            searchBeforeId = null;
+            searchHasMore = false;
+            searchActiveIndex = -1;
+            chatSearchResults.innerHTML = "";
+            chatSearchMore.hidden = true;
+            updateChatSearchMeta("输入关键字搜索当前会话消息");
+            return;
+        }
+        if (!activeId) return;
+        var requestedId = activeId;
+        var seq = ++searchSeq;
+        if (!append) {
+            searchResults = [];
+            searchBeforeId = null;
+            searchHasMore = false;
+            searchActiveIndex = -1;
+        }
+        searchQuery = query;
+        chatSearchMore.hidden = true;
+        updateChatSearchMeta("搜索中…");
+        var url = "/api/conversations/" + requestedId + "/messages/search?q="
+            + encodeURIComponent(query) + "&limit=30";
+        if (append && searchBeforeId != null) url += "&beforeId=" + searchBeforeId;
+        api(url).then(function (response) {
+            if (!response.ok) {
+                return response.json().then(function (body) {
+                    return Promise.reject(new Error(body.message || "搜索失败"));
+                });
+            }
+            return response.json();
+        }).then(function (page) {
+            if (seq !== searchSeq || requestedId !== activeId) return;
+            var list = page.messages || [];
+            if (append) searchResults = searchResults.concat(list);
+            else searchResults = list;
+            searchHasMore = !!page.hasMore;
+            if (list.length) searchBeforeId = list[list.length - 1].id;
+            if (searchActiveIndex >= searchResults.length) searchActiveIndex = -1;
+            renderChatSearchResults();
+            updateChatSearchMeta();
+        }).catch(function (err) {
+            if (seq !== searchSeq) return;
+            chatSearchMore.hidden = true;
+            updateChatSearchMeta(err.message || "搜索失败");
+        });
+    }
+
+    function moveChatSearchSelection(delta) {
+        if (!searchResults.length) return;
+        var next = searchActiveIndex + delta;
+        if (next < 0) next = 0;
+        if (next >= searchResults.length) next = searchResults.length - 1;
+        searchActiveIndex = next;
+        var items = chatSearchResults.children;
+        for (var i = 0; i < items.length; i++) {
+            items[i].classList.toggle("active", i === next);
+        }
+        if (items[next] && items[next].scrollIntoView) items[next].scrollIntoView(false);
+    }
+
+    function scrollToMessageRow(row) {
+        var logRect = log.getBoundingClientRect();
+        var rowRect = row.getBoundingClientRect();
+        log.scrollTop += (rowRect.top - logRect.top) - Math.max(16, (logRect.height - rowRect.height) / 2);
+        row.classList.remove("search-hit");
+        void row.offsetWidth;
+        row.classList.add("search-hit");
+        window.setTimeout(function () { row.classList.remove("search-hit"); }, 2400);
+    }
+
+    function jumpToMessage(message) {
+        var existing = document.getElementById("m" + message.id);
+        if (existing) {
+            scrollToMessageRow(existing);
+            return;
+        }
+        var requestedId = activeId;
+        api("/api/conversations/" + requestedId + "/messages/around?messageId=" + message.id
+                + "&before=25&after=25").then(function (response) {
+            if (!response.ok) {
+                return response.json().then(function (body) {
+                    return Promise.reject(new Error(body.message || "消息已不存在"));
+                });
+            }
+            return response.json();
+        }).then(function (page) {
+            if (requestedId !== activeId) return;
+            historySeq++;
+            log.innerHTML = "";
+            var messages = page.messages || [];
+            hasMore = !!page.hasOlder;
+            oldestId = messages.length ? messages[0].id : null;
+            messages.forEach(function (item) { renderMessage(item, false); });
+            ensureHistoryButton();
+            ensureLatestButton(!!page.hasNewer);
+            var row = document.getElementById("m" + message.id);
+            if (row) scrollToMessageRow(row);
+            markRead();
+        }).catch(function (err) {
+            flash(err.message || "消息已不存在");
+        });
+    }
+
+    function selectChatSearchResult(index) {
+        var message = searchResults[index];
+        if (!message) return;
+        closeChatSearch();
+        jumpToMessage(message);
+    }
+
+    function openChatSearch() {
+        closePopovers();
+        chatSearchPanel.hidden = false;
+        chatSearchToggle.setAttribute("aria-expanded", "true");
+        chatSearchInput.focus();
+        if (chatSearchInput.value && chatSearchInput.select) chatSearchInput.select();
+    }
+
+    function closeChatSearch() {
+        chatSearchPanel.hidden = true;
+        chatSearchToggle.setAttribute("aria-expanded", "false");
+    }
+
+    function resetChatSearch() {
+        if (searchTimer) {
+            clearTimeout(searchTimer);
+            searchTimer = null;
+        }
+        searchSeq++;
+        searchQuery = "";
+        searchResults = [];
+        searchBeforeId = null;
+        searchHasMore = false;
+        searchActiveIndex = -1;
+        chatSearchInput.value = "";
+        chatSearchResults.innerHTML = "";
+        chatSearchMore.hidden = true;
+        updateChatSearchMeta("输入关键字搜索当前会话消息");
+        closeChatSearch();
+    }
+
     function showConversation(id, label) {
+        resetChatSearch();
         activeId = id;
         activeTitle = label;
         title.textContent = label;
@@ -634,19 +995,19 @@
             var data = JSON.parse(event.data);
             if (data.type === "message") {
                 var message = data.message;
-                if (message.conversationId === activeId) {
-                    renderMessage(message, false);
-                    if (!document.hidden) markRead();
-                    else if (!me || message.senderId !== me.id) maybeFlashTitle();
-                } else {
-                    bumpUnread(message.conversationId, message.senderId);
-                }
                 if (message.conversationId !== me.hallConversationId) {
                     users.forEach(function (user) {
                         if (user.id === message.senderId && !user.conversationId) {
                             user.conversationId = message.conversationId;
                         }
                     });
+                }
+                if (message.conversationId === activeId) {
+                    renderMessage(message, false);
+                    if (!pageHidden()) markRead();
+                    else if (!me || message.senderId !== me.id) maybeFlashTitle();
+                } else {
+                    bumpUnread(message.conversationId, message.senderId);
                 }
             }
             if (data.type === "recall") {
@@ -727,8 +1088,9 @@
             if (data.type === "theme") applyTheme(data.theme);
             if (data.type === "toolbox") {
                 if (me && data.userId === me.id) {
-                    toolboxBtn.hidden = !data.allowed;
-                    if (!data.allowed && !toolboxModal.hidden) closeToolbox();
+                    cryptoAllowed = !!data.allowed;
+                    updateToolboxMenu();
+                    if (!cryptoAllowed && !toolboxModal.hidden) closeToolbox();
                 }
             }
         };
@@ -1260,17 +1622,24 @@
     var cryptoReady = false;
     var cryptoBusy = false;
 
+    function updateToolboxMenu() {
+        toolboxCryptoItem.hidden = !cryptoAllowed;
+    }
+
+    function setToolboxMenuOpen(open) {
+        toolboxWrap.classList.toggle("open", open);
+        toolboxBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
     function openToolbox() {
         showCryptoError("");
         toolboxModal.hidden = false;
-        toolboxBtn.setAttribute("aria-expanded", "true");
         refreshCryptoStatus();
         cryptoInput.focus();
     }
 
     function closeToolbox() {
         toolboxModal.hidden = true;
-        toolboxBtn.setAttribute("aria-expanded", "false");
     }
 
     function refreshCryptoStatus() {
@@ -1281,9 +1650,9 @@
             cryptoReady = cryptoAllowed && !!body.configured;
             cryptoTip.textContent = cryptoAllowed
                 ? "管理员尚未配置加解密密钥，暂时无法使用。"
-                : "没有工具箱权限，请联系管理员开通。";
+                : "没有文本加解密权限，请联系管理员开通。";
             cryptoTip.hidden = cryptoReady;
-            toolboxBtn.hidden = !cryptoAllowed;
+            updateToolboxMenu();
             setCryptoBusy(cryptoBusy);
         }).catch(function () {});
     }
@@ -1330,8 +1699,8 @@
         });
     }
 
-    function copyCryptoResult() {
-        var value = cryptoOutput.value;
+    function copyTextFrom(el) {
+        var value = el.value;
         if (!value) {
             flash("没有可复制的结果");
             return;
@@ -1340,8 +1709,8 @@
             flash("已复制");
         }
         function fallback() {
-            cryptoOutput.focus();
-            cryptoOutput.select();
+            el.focus();
+            el.select();
             try {
                 document.execCommand("copy");
                 done();
@@ -1357,12 +1726,613 @@
         }
     }
 
+    function copyCryptoResult() {
+        copyTextFrom(cryptoOutput);
+    }
+
     function clearCrypto() {
         cryptoInput.value = "";
         cryptoOutput.value = "";
         cryptoCount.textContent = "0 字";
         showCryptoError("");
         cryptoInput.focus();
+    }
+
+    /* ---------------- 文本比对页面 ---------------- */
+
+    function openDiffPage() {
+        var url = appPath("/diff");
+        var win = window.open(url, "_blank");
+        if (win) {
+            try {
+                win.opener = null;
+            } catch (ignore) {}
+        } else {
+            location.href = url;
+        }
+    }
+
+    /* ---------------- 文本格式化 ---------------- */
+
+    var formatCurrent = "json";
+
+    function showFormatError(message) {
+        formatError.textContent = message;
+        formatError.hidden = !message;
+    }
+
+    function selectFormat(type) {
+        formatCurrent = type === "xml" ? "xml" : "json";
+        Array.prototype.forEach.call(formatType.querySelectorAll(".format-tab"), function (tab) {
+            tab.classList.toggle("active", tab.getAttribute("data-format") === formatCurrent);
+        });
+        formatInput.placeholder = formatCurrent === "xml"
+            ? "粘贴要格式化的 XML 文本…"
+            : "粘贴要格式化的 JSON 文本…";
+        showFormatError("");
+    }
+
+    function formatJson(text) {
+        var parsed;
+        try {
+            parsed = JSON.parse(text);
+        } catch (err) {
+            throw new Error("JSON 解析失败：" + (err && err.message ? err.message : "格式错误"));
+        }
+        return JSON.stringify(parsed, null, 2);
+    }
+
+    function formatXml(text) {
+        var input = String(text || "").trim();
+        if (!input) throw new Error("请输入要格式化的文本");
+        var tokenRe = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>|<\/?[A-Za-z_][^>]*>/g;
+        var tokens = [];
+        var last = 0;
+        var match;
+        while ((match = tokenRe.exec(input)) !== null) {
+            if (match.index > last) {
+                var gap = input.slice(last, match.index);
+                if (gap.trim()) tokens.push({kind: "text", value: gap});
+            }
+            tokens.push({kind: "tag", value: match[0]});
+            last = tokenRe.lastIndex;
+        }
+        if (last < input.length) {
+            var tail = input.slice(last);
+            if (tail.trim()) tokens.push({kind: "text", value: tail});
+        }
+        var hasTag = tokens.some(function (t) { return t.kind === "tag"; });
+        if (!hasTag) throw new Error("无法识别 XML 内容");
+
+        var lines = [];
+        var stack = [];
+        function indent(level) {
+            var padding = "";
+            for (var n = 0; n < level; n++) padding += "  ";
+            return padding;
+        }
+        var i = 0;
+        while (i < tokens.length) {
+            var token = tokens[i];
+            if (token.kind === "text") {
+                var trimmed = token.value.trim();
+                if (trimmed) lines.push(indent(stack.length) + trimmed);
+                i++;
+                continue;
+            }
+            var value = token.value;
+            if (value.indexOf("<!--") === 0 || value.indexOf("<?") === 0
+                    || value.indexOf("<!DOCTYPE") === 0 || value.indexOf("<![CDATA[") === 0) {
+                lines.push(indent(stack.length) + value);
+                i++;
+                continue;
+            }
+            if (value.indexOf("</") === 0) {
+                var closeMatch = /^<\/\s*([^\s>]+)/.exec(value);
+                var closeName = closeMatch ? closeMatch[1] : "";
+                if (!stack.length || stack[stack.length - 1] !== closeName) {
+                    throw new Error("XML 标签不匹配：</" + closeName + ">");
+                }
+                stack.pop();
+                lines.push(indent(stack.length) + value);
+                i++;
+                continue;
+            }
+            var openMatch = /^<\s*([^\s/>]+)/.exec(value);
+            var openName = openMatch ? openMatch[1] : "";
+            if (/\/\s*>$/.test(value)) {
+                lines.push(indent(stack.length) + value);
+                i++;
+                continue;
+            }
+            if (i + 1 < tokens.length) {
+                var next = tokens[i + 1];
+                if (next.kind === "tag" && next.value.indexOf("</") === 0) {
+                    var inlineClose = /^<\/\s*([^\s>]+)/.exec(next.value);
+                    if (inlineClose && inlineClose[1] === openName) {
+                        lines.push(indent(stack.length) + value + next.value);
+                        i += 2;
+                        continue;
+                    }
+                }
+                if (next.kind === "text" && i + 2 < tokens.length) {
+                    var next2 = tokens[i + 2];
+                    if (next2.kind === "tag" && next2.value.indexOf("</") === 0) {
+                        var inlineClose2 = /^<\/\s*([^\s>]+)/.exec(next2.value);
+                        if (inlineClose2 && inlineClose2[1] === openName) {
+                            var textValue = next.value.trim();
+                            if (textValue) {
+                                lines.push(indent(stack.length) + value + textValue + next2.value);
+                                i += 3;
+                                continue;
+                            }
+                        }
+                    }
+                }
+            }
+            lines.push(indent(stack.length) + value);
+            stack.push(openName);
+            i++;
+        }
+        if (stack.length) throw new Error("XML 标签未闭合：<" + stack[stack.length - 1] + ">");
+        return lines.join("\n");
+    }
+
+    function runFormat() {
+        var text = formatInput.value;
+        if (!text.trim()) {
+            showFormatError("请输入要格式化的文本");
+            return;
+        }
+        showFormatError("");
+        try {
+            formatInput.value = formatCurrent === "xml" ? formatXml(text) : formatJson(text);
+            formatCount.textContent = formatInput.value.length + " 字";
+        } catch (err) {
+            showFormatError(err && err.message ? err.message : "格式化失败");
+        }
+    }
+
+    function openFormatModal() {
+        showFormatError("");
+        formatModal.hidden = false;
+        formatInput.focus();
+    }
+
+    function closeFormatModal() {
+        formatModal.hidden = true;
+    }
+
+    function clearFormat() {
+        formatInput.value = "";
+        formatCount.textContent = "0 字";
+        showFormatError("");
+        formatInput.focus();
+    }
+
+    /* ---------------- 编码转换 ---------------- */
+
+    var encodeCurrent = "base64";
+    var ENCODE_TYPES = {
+        base64: {encode: "编码", decode: "解码", placeholder: "输入要 Base64 编码的内容…"},
+        url: {encode: "编码", decode: "解码", placeholder: "输入要 URL 编码的内容…"},
+        html: {encode: "转义", decode: "反转义", placeholder: "输入要 HTML 转义的内容…"},
+        json: {encode: "转义", decode: "反转义", placeholder: "输入要 JSON 转义的内容…"},
+        unicode: {encode: "转义", decode: "反转义", placeholder: "输入要 Unicode 转义的内容…"}
+    };
+
+    function showEncodeError(message) {
+        encodeError.textContent = message;
+        encodeError.hidden = !message;
+    }
+
+    function selectEncodeType(type) {
+        if (!ENCODE_TYPES[type]) type = "base64";
+        encodeCurrent = type;
+        Array.prototype.forEach.call(encodeType.querySelectorAll(".format-tab"), function (tab) {
+            tab.classList.toggle("active", tab.getAttribute("data-encode") === type);
+        });
+        var labels = ENCODE_TYPES[type];
+        encodeBtn.textContent = labels.encode;
+        encodeDecodeBtn.textContent = labels.decode;
+        encodeInput.placeholder = labels.placeholder;
+        showEncodeError("");
+        encodeOutput.value = "";
+    }
+
+    function base64EncodeUtf8(value) {
+        if (window.TextEncoder) {
+            var bytes = new TextEncoder().encode(value);
+            var binary = "";
+            for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+            return btoa(binary);
+        }
+        return btoa(unescape(encodeURIComponent(value)));
+    }
+
+    function base64DecodeUtf8(value) {
+        var clean = String(value).replace(/\s+/g, "");
+        while (clean.length % 4 !== 0) clean += "=";
+        var binary = atob(clean);
+        if (window.TextDecoder) {
+            var bytes = new Uint8Array(binary.length);
+            for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return new TextDecoder("utf-8").decode(bytes);
+        }
+        return decodeURIComponent(escape(binary));
+    }
+
+    function htmlEscapeText(value) {
+        return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function htmlUnescapeText(value) {
+        return String(value).replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos|nbsp);/g, function (match, code) {
+            if (code.charAt(0) === "#") {
+                var num = (code.charAt(1) === "x" || code.charAt(1) === "X")
+                    ? parseInt(code.slice(2), 16)
+                    : parseInt(code.slice(1), 10);
+                if (!isNaN(num) && num >= 0) {
+                    try {
+                        return String.fromCharCode(num);
+                    } catch (ignore) {
+                        return match;
+                    }
+                }
+                return match;
+            }
+            var map = {amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " "};
+            return map[code] !== undefined ? map[code] : match;
+        });
+    }
+
+    function jsonEscapeText(value) {
+        return JSON.stringify(value);
+    }
+
+    function jsonUnescapeText(value) {
+        var text = String(value).trim();
+        if (text.charAt(0) !== "\"") text = "\"" + text + "\"";
+        return JSON.parse(text);
+    }
+
+    function unicodeEscapeText(value) {
+        var out = "";
+        for (var i = 0; i < value.length; i++) {
+            var code = value.charCodeAt(i);
+            if (code > 127) {
+                var hex = code.toString(16);
+                while (hex.length < 4) hex = "0" + hex;
+                out += "\\u" + hex;
+            } else {
+                out += value.charAt(i);
+            }
+        }
+        return out;
+    }
+
+    function unicodeUnescapeText(value) {
+        return String(value).replace(/\\u([0-9a-fA-F]{4})/g, function (match, hex) {
+            return String.fromCharCode(parseInt(hex, 16));
+        });
+    }
+
+    function runEncode(mode) {
+        var value = encodeInput.value;
+        if (!value) {
+            showEncodeError("请输入内容");
+            encodeOutput.value = "";
+            return;
+        }
+        showEncodeError("");
+        try {
+            var result;
+            if (encodeCurrent === "base64") {
+                result = mode === "encode" ? base64EncodeUtf8(value) : base64DecodeUtf8(value);
+            } else if (encodeCurrent === "url") {
+                result = mode === "encode" ? encodeURIComponent(value) : decodeURIComponent(value);
+            } else if (encodeCurrent === "html") {
+                result = mode === "encode" ? htmlEscapeText(value) : htmlUnescapeText(value);
+            } else if (encodeCurrent === "json") {
+                result = mode === "encode" ? jsonEscapeText(value) : jsonUnescapeText(value);
+            } else {
+                result = mode === "encode" ? unicodeEscapeText(value) : unicodeUnescapeText(value);
+            }
+            encodeOutput.value = result;
+        } catch (err) {
+            encodeOutput.value = "";
+            showEncodeError("转换失败：" + (err && err.message ? err.message : "请检查输入内容"));
+        }
+    }
+
+    function openEncodeModal() {
+        showEncodeError("");
+        encodeModal.hidden = false;
+        encodeInput.focus();
+    }
+
+    function closeEncodeModal() {
+        encodeModal.hidden = true;
+    }
+
+    function clearEncode() {
+        encodeInput.value = "";
+        encodeOutput.value = "";
+        encodeCount.textContent = "0 字";
+        showEncodeError("");
+        encodeInput.focus();
+    }
+
+    /* ---------------- 文本清理 ---------------- */
+
+    function showCleanError(message) {
+        cleanError.textContent = message;
+        cleanError.hidden = !message;
+    }
+
+    function updateCleanCount() {
+        var value = cleanInput.value;
+        var lines = value ? value.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").length : 0;
+        cleanCount.textContent = lines + " 行 · " + value.length + " 字";
+    }
+
+    function runClean() {
+        var value = cleanInput.value;
+        if (!value) {
+            showCleanError("请输入要清理的文本");
+            cleanStats.textContent = "清理后 0 行 · 0 字";
+            return;
+        }
+        showCleanError("");
+        var lines = value.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+        var i;
+        if (cleanTrim.checked) {
+            for (i = 0; i < lines.length; i++) lines[i] = lines[i].trim();
+        }
+        if (cleanEmpty.checked) {
+            lines = lines.filter(function (line) { return line.trim() !== ""; });
+        }
+        if (cleanUnique.checked) {
+            var seen = {};
+            lines = lines.filter(function (line) {
+                var key = "\u0000" + line;
+                if (seen[key]) return false;
+                seen[key] = true;
+                return true;
+            });
+        }
+        if (cleanSort.checked) {
+            lines.sort(function (a, b) { return a.localeCompare(b); });
+        }
+        if (cleanNumber.checked) {
+            for (i = 0; i < lines.length; i++) lines[i] = (i + 1) + ". " + lines[i];
+        }
+        var output = lines.join("\n");
+        cleanInput.value = output;
+        updateCleanCount();
+        cleanStats.textContent = "清理后 " + lines.length + " 行 · " + output.length + " 字";
+    }
+
+    function openCleanModal() {
+        showCleanError("");
+        updateCleanCount();
+        cleanModal.hidden = false;
+        cleanInput.focus();
+    }
+
+    function closeCleanModal() {
+        cleanModal.hidden = true;
+    }
+
+    function clearClean() {
+        cleanInput.value = "";
+        cleanStats.textContent = "清理后 0 行 · 0 字";
+        updateCleanCount();
+        showCleanError("");
+        cleanInput.focus();
+    }
+
+    /* ---------------- 时间戳转换 ---------------- */
+
+    function padTwo(value) {
+        return value < 10 ? "0" + value : String(value);
+    }
+
+    function formatDateTime(date, utc) {
+        var year = utc ? date.getUTCFullYear() : date.getFullYear();
+        var month = utc ? date.getUTCMonth() : date.getMonth();
+        var day = utc ? date.getUTCDate() : date.getDate();
+        var hour = utc ? date.getUTCHours() : date.getHours();
+        var minute = utc ? date.getUTCMinutes() : date.getMinutes();
+        var second = utc ? date.getUTCSeconds() : date.getSeconds();
+        return year + "-" + padTwo(month + 1) + "-" + padTwo(day) + " "
+            + padTwo(hour) + ":" + padTwo(minute) + ":" + padTwo(second);
+    }
+
+    function showTsDateError(message) {
+        tsDateError.textContent = message;
+        tsDateError.hidden = !message;
+    }
+
+    function showTsStampError(message) {
+        tsStampError.textContent = message;
+        tsStampError.hidden = !message;
+    }
+
+    function convertTimestampToDate() {
+        var raw = tsInput.value.trim();
+        if (!/^-?\d+$/.test(raw)) {
+            showTsDateError("请输入数字时间戳，例如 1700000000 或 1700000000000");
+            tsDateOutput.value = "";
+            return;
+        }
+        var digits = raw.replace("-", "").length;
+        var value = Number(raw);
+        var date = new Date(digits <= 10 ? value * 1000 : value);
+        if (isNaN(date.getTime())) {
+            showTsDateError("时间戳超出有效范围");
+            tsDateOutput.value = "";
+            return;
+        }
+        showTsDateError("");
+        tsDateOutput.value = "本地时间：" + formatDateTime(date, false)
+            + "\nUTC 时间：" + formatDateTime(date, true);
+    }
+
+    function parseDateText(raw) {
+        var value = raw.trim();
+        if (!value) throw new Error("请输入日期时间");
+        var m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/.exec(value);
+        if (m) {
+            var year = parseInt(m[1], 10);
+            var month = parseInt(m[2], 10);
+            var day = parseInt(m[3], 10);
+            var hour = m[4] ? parseInt(m[4], 10) : 0;
+            var minute = m[5] ? parseInt(m[5], 10) : 0;
+            var second = m[6] ? parseInt(m[6], 10) : 0;
+            if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) {
+                throw new Error("日期或时间超出范围");
+            }
+            var date = new Date(year, month - 1, day, hour, minute, second);
+            if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+                throw new Error("日期不存在");
+            }
+            return date;
+        }
+        var parsed = new Date(value);
+        if (isNaN(parsed.getTime())) {
+            throw new Error("日期格式无法识别，请使用 2023-11-14 22:13:20 格式");
+        }
+        return parsed;
+    }
+
+    function convertDateToTimestamp() {
+        try {
+            var date = parseDateText(tsDateInput.value);
+            var ms = date.getTime();
+            showTsStampError("");
+            tsToStampOutput.value = "秒：" + Math.floor(ms / 1000)
+                + "\n毫秒：" + ms
+                + "\n本地时间：" + formatDateTime(date, false)
+                + "\nUTC 时间：" + formatDateTime(date, true);
+        } catch (err) {
+            tsToStampOutput.value = "";
+            showTsStampError(err && err.message ? err.message : "日期格式错误");
+        }
+    }
+
+    function openTsModal() {
+        showTsDateError("");
+        showTsStampError("");
+        tsModal.hidden = false;
+        tsInput.focus();
+    }
+
+    function closeTsModal() {
+        tsModal.hidden = true;
+    }
+
+    function clearTs() {
+        tsInput.value = "";
+        tsDateInput.value = "";
+        tsDateOutput.value = "";
+        tsToStampOutput.value = "";
+        showTsDateError("");
+        showTsStampError("");
+        tsInput.focus();
+    }
+
+    /* ---------------- 随机密码 / UUID ---------------- */
+
+    function showPwdError(message) {
+        pwdError.textContent = message;
+        pwdError.hidden = !message;
+    }
+
+    function randomUint32() {
+        if (window.crypto && window.crypto.getRandomValues) {
+            var arr = new Uint32Array(1);
+            window.crypto.getRandomValues(arr);
+            return arr[0];
+        }
+        return Math.floor(Math.random() * 4294967296);
+    }
+
+    function randomInt(max) {
+        if (max <= 0) return 0;
+        var limit = Math.floor(4294967296 / max) * max;
+        var value;
+        do {
+            value = randomUint32();
+        } while (value >= limit);
+        return value % max;
+    }
+
+    function randomBytes(size) {
+        var bytes = new Uint8Array(size);
+        if (window.crypto && window.crypto.getRandomValues) {
+            window.crypto.getRandomValues(bytes);
+        } else {
+            for (var i = 0; i < size; i++) bytes[i] = randomInt(256);
+        }
+        return bytes;
+    }
+
+    function generatePassword() {
+        var length = parseInt(pwdLength.value, 10);
+        if (isNaN(length) || length < 4 || length > 128) {
+            showPwdError("密码长度需在 4 到 128 之间");
+            pwdOutput.value = "";
+            return;
+        }
+        var sets = [];
+        if (pwdUpper.checked) sets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+        if (pwdLower.checked) sets.push("abcdefghijklmnopqrstuvwxyz");
+        if (pwdDigit.checked) sets.push("0123456789");
+        if (pwdSymbol.checked) sets.push("!@#$%^&*()-_=+[]{};:,.?");
+        if (!sets.length) {
+            showPwdError("请至少选择一种字符类型");
+            pwdOutput.value = "";
+            return;
+        }
+        showPwdError("");
+        var all = sets.join("");
+        var chars = [];
+        for (var i = 0; i < sets.length; i++) chars.push(sets[i].charAt(randomInt(sets[i].length)));
+        while (chars.length < length) chars.push(all.charAt(randomInt(all.length)));
+        for (var j = chars.length - 1; j > 0; j--) {
+            var k = randomInt(j + 1);
+            var temp = chars[j];
+            chars[j] = chars[k];
+            chars[k] = temp;
+        }
+        pwdOutput.value = chars.join("");
+    }
+
+    function generateUuid() {
+        var bytes = randomBytes(16);
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        var hex = "0123456789abcdef";
+        var out = "";
+        for (var i = 0; i < 16; i++) {
+            if (i === 4 || i === 6 || i === 8 || i === 10) out += "-";
+            out += hex.charAt((bytes[i] >> 4) & 0x0f) + hex.charAt(bytes[i] & 0x0f);
+        }
+        pwdUuid.value = out;
+    }
+
+    function openPwdModal() {
+        showPwdError("");
+        pwdModal.hidden = false;
+        generatePassword();
+        generateUuid();
+        pwdLength.focus();
+    }
+
+    function closePwdModal() {
+        pwdModal.hidden = true;
     }
 
     function loadAdminCrypto() {
@@ -1436,8 +2406,8 @@
                 var grant = document.createElement("button");
                 grant.type = "button";
                 grant.className = "grant-user" + (user.toolboxEnabled ? " granted" : "");
-                grant.textContent = user.toolboxEnabled ? "已授权工具箱" : "赋权工具箱";
-                grant.title = user.toolboxEnabled ? "点击取消工具箱权限" : "点击开通工具箱权限";
+                grant.textContent = user.toolboxEnabled ? "已授权加解密" : "赋权加解密";
+                grant.title = user.toolboxEnabled ? "点击取消文本加解密权限" : "点击开通文本加解密权限";
                 grant.addEventListener("click", function () {
                     grant.disabled = true;
                     api("/api/admin/users/" + user.id + "/toolbox", {
@@ -1452,7 +2422,7 @@
                             });
                         }
                         return response.json().then(function (body) {
-                            showAdminMessage(user.username + (body.toolboxEnabled ? " 已开通工具箱权限" : " 已取消工具箱权限"));
+                            showAdminMessage(user.username + (body.toolboxEnabled ? " 已开通文本加解密权限" : " 已取消文本加解密权限"));
                             loadAdminUsers();
                         });
                     }).catch(function (err) {
@@ -1473,8 +2443,24 @@
     toolboxBtn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
-        if (toolboxModal.hidden) openToolbox();
-        else closeToolbox();
+        setToolboxMenuOpen(true);
+    });
+    toolboxWrap.addEventListener("mouseenter", function () {
+        setToolboxMenuOpen(true);
+    });
+    toolboxMenu.addEventListener("click", function (event) {
+        var item = event.target.closest ? event.target.closest(".toolbox-menu-item") : null;
+        if (!item) return;
+        event.stopPropagation();
+        var tool = item.getAttribute("data-tool");
+        setToolboxMenuOpen(false);
+        if (tool === "crypto") openToolbox();
+        else if (tool === "diff") openDiffPage();
+        else if (tool === "format") openFormatModal();
+        else if (tool === "encode") openEncodeModal();
+        else if (tool === "clean") openCleanModal();
+        else if (tool === "timestamp") openTsModal();
+        else if (tool === "password") openPwdModal();
     });
     toolboxClose.addEventListener("click", closeToolbox);
     cryptoEncrypt.addEventListener("click", function () { runCrypto("encrypt"); });
@@ -1484,6 +2470,58 @@
     });
     cryptoCopy.addEventListener("click", copyCryptoResult);
     cryptoClear.addEventListener("click", clearCrypto);
+    formatClose.addEventListener("click", closeFormatModal);
+    formatType.addEventListener("click", function (event) {
+        var tab = event.target.closest ? event.target.closest(".format-tab") : null;
+        if (!tab) return;
+        selectFormat(tab.getAttribute("data-format"));
+    });
+    formatInput.addEventListener("input", function () {
+        formatCount.textContent = formatInput.value.length + " 字";
+        if (!formatError.hidden) showFormatError("");
+    });
+    formatRun.addEventListener("click", runFormat);
+    formatCopy.addEventListener("click", function () { copyTextFrom(formatInput); });
+    formatClear.addEventListener("click", clearFormat);
+    encodeClose.addEventListener("click", closeEncodeModal);
+    encodeType.addEventListener("click", function (event) {
+        var tab = event.target.closest ? event.target.closest(".format-tab") : null;
+        if (!tab) return;
+        selectEncodeType(tab.getAttribute("data-encode"));
+    });
+    encodeInput.addEventListener("input", function () {
+        encodeCount.textContent = encodeInput.value.length + " 字";
+    });
+    encodeBtn.addEventListener("click", function () { runEncode("encode"); });
+    encodeDecodeBtn.addEventListener("click", function () { runEncode("decode"); });
+    encodeCopy.addEventListener("click", function () { copyTextFrom(encodeOutput); });
+    encodeClear.addEventListener("click", clearEncode);
+    cleanClose.addEventListener("click", closeCleanModal);
+    cleanInput.addEventListener("input", updateCleanCount);
+    cleanRun.addEventListener("click", runClean);
+    cleanCopy.addEventListener("click", function () { copyTextFrom(cleanInput); });
+    cleanClear.addEventListener("click", clearClean);
+    tsClose.addEventListener("click", closeTsModal);
+    tsToDateBtn.addEventListener("click", convertTimestampToDate);
+    tsToStampBtn.addEventListener("click", convertDateToTimestamp);
+    tsInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            convertTimestampToDate();
+        }
+    });
+    tsDateInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            convertDateToTimestamp();
+        }
+    });
+    tsClear.addEventListener("click", clearTs);
+    pwdClose.addEventListener("click", closePwdModal);
+    pwdGenerate.addEventListener("click", generatePassword);
+    pwdUuidGenerate.addEventListener("click", generateUuid);
+    pwdCopy.addEventListener("click", function () { copyTextFrom(pwdOutput); });
+    pwdUuidCopy.addEventListener("click", function () { copyTextFrom(pwdUuid); });
     adminCryptoSave.addEventListener("click", saveAdminCrypto);
     adminClear.addEventListener("click", function () {
         if (!confirm("确定清空全部聊天记录和文件吗？账号会保留。")) return;
@@ -1694,6 +2732,55 @@
         });
         emojiPanel.appendChild(button);
     });
+    chatSearchToggle.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (chatSearchPanel.hidden) openChatSearch();
+        else closeChatSearch();
+    });
+    chatSearchClose.addEventListener("click", function (event) {
+        event.stopPropagation();
+        closeChatSearch();
+    });
+    chatSearchInput.addEventListener("input", function () {
+        if (searchTimer) clearTimeout(searchTimer);
+        if (!(chatSearchInput.value || "").trim()) {
+            searchTimer = null;
+            runChatSearch(false);
+            return;
+        }
+        searchTimer = setTimeout(function () {
+            searchTimer = null;
+            runChatSearch(false);
+        }, 260);
+    });
+    chatSearchInput.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            closeChatSearch();
+        } else if (event.key === "ArrowDown") {
+            event.preventDefault();
+            moveChatSearchSelection(1);
+        } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            moveChatSearchSelection(-1);
+        } else if (event.key === "Enter") {
+            event.preventDefault();
+            selectChatSearchResult(searchActiveIndex >= 0 ? searchActiveIndex : 0);
+        }
+    });
+    chatSearchResults.addEventListener("click", function (event) {
+        var item = event.target.closest ? event.target.closest(".chat-search-item") : null;
+        if (!item) return;
+        var index = parseInt(item.getAttribute("data-index"), 10);
+        if (!isNaN(index)) selectChatSearchResult(index);
+    });
+    chatSearchMore.addEventListener("click", function () {
+        chatSearchMore.disabled = true;
+        chatSearchMore.hidden = true;
+        runChatSearch(true);
+    });
     emojiToggle.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -1747,6 +2834,7 @@
         var meWrap = meAvatar.closest(".me-wrap");
         var settingsWrap = settingsBtn.closest(".settings-wrap");
         if (!emojiPanel.hidden && !(emojiWrap && emojiWrap.contains(event.target))) closeEmoji();
+        if (!chatSearchPanel.hidden && !(chatSearchWrap && chatSearchWrap.contains(event.target))) closeChatSearch();
         if (!fontPanel.hidden && !(fontWrap && fontWrap.contains(event.target))) closeFont();
         if (!nameMenu.hidden && !(settingsWrap && settingsWrap.contains(event.target))) setNameMenuOpen(false);
         if (!avatarPicker.hidden && !(meWrap && meWrap.contains(event.target))) setAvatarPickerOpen(false);
@@ -1754,6 +2842,12 @@
         if (!passwordModal.hidden && !passwordModal.querySelector(".modal-card").contains(event.target)) closePasswordModal();
         if (!adminModal.hidden && !adminModal.querySelector(".modal-card").contains(event.target)) closeAdminModal();
         if (!toolboxModal.hidden && !toolboxModal.querySelector(".modal-card").contains(event.target)) closeToolbox();
+        if (!formatModal.hidden && !formatModal.querySelector(".modal-card").contains(event.target)) closeFormatModal();
+        if (!encodeModal.hidden && !encodeModal.querySelector(".modal-card").contains(event.target)) closeEncodeModal();
+        if (!cleanModal.hidden && !cleanModal.querySelector(".modal-card").contains(event.target)) closeCleanModal();
+        if (!tsModal.hidden && !tsModal.querySelector(".modal-card").contains(event.target)) closeTsModal();
+        if (!pwdModal.hidden && !pwdModal.querySelector(".modal-card").contains(event.target)) closePwdModal();
+        if (toolboxWrap.classList.contains("open") && !toolboxWrap.contains(event.target)) setToolboxMenuOpen(false);
     });
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
@@ -1762,6 +2856,13 @@
             closePasswordModal();
             closeAdminModal();
             closeToolbox();
+            closeFormatModal();
+            closeEncodeModal();
+            closeCleanModal();
+            closeTsModal();
+            closePwdModal();
+            closeChatSearch();
+            setToolboxMenuOpen(false);
         }
     });
 
@@ -1852,7 +2953,8 @@
     api("/api/me").then(function (response) { return response.json(); }).then(function (profile) {
         me = profile;
         hallUnread = profile.hallUnreadCount || 0;
-        toolboxBtn.hidden = !profile.toolboxAllowed;
+        cryptoAllowed = !!profile.toolboxAllowed;
+        updateToolboxMenu();
         renderMe();
         loadBuiltinAvatars();
         if (profile.role === "ADMIN") adminMenuBtn.hidden = false;

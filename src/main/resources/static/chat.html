@@ -26,6 +26,43 @@
                     <span class="brand-tag">局域网 · 即时通信</span>
                 </span>
             </a>
+            <div class="toolbox-wrap" id="toolboxWrap">
+                <button id="toolboxBtn" class="tool-btn toolbox-btn" type="button" title="工具箱" aria-label="工具箱" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="10.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 8.5V7a2.6 2.6 0 0 1 2.6-2.6h0.8A2.6 2.6 0 0 1 15 7v1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.5 12.8h17" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.4 12.8v2.2h3.2v-2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                </button>
+                <div id="toolboxMenu" class="toolbox-menu" role="menu">
+                    <div class="toolbox-menu-panel">
+                        <button id="toolboxCryptoItem" type="button" class="toolbox-menu-item" role="menuitem" data-tool="crypto" hidden>
+                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg></span>
+                            <span class="toolbox-item-text"><strong>文本加解密</strong><small>DESede 加密与解密</small></span>
+                        </button>
+                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="diff">
+                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 9h2M6 12h2M16 15h2M16 12h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                            <span class="toolbox-item-text"><strong>文本比对</strong><small>左右行级差异对比</small></span>
+                        </button>
+                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="format">
+                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 4.5c-2 0-2.5 1-2.5 3v2c0 1.4-.7 2-2 2.5 1.3.5 2 1.1 2 2.5v2c0 2 .5 3 2.5 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 4.5c2 0 2.5 1 2.5 3v2c0 1.4.7 2 2 2.5-1.3.5-2 1.1-2 2.5v2c0 2-.5 3-2.5 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            <span class="toolbox-item-text"><strong>文本格式化</strong><small>JSON / XML 美化</small></span>
+                        </button>
+                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="encode">
+                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 7L4 12l4.5 5M15.5 7L20 12l-4.5 5M13.5 5l-3 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            <span class="toolbox-item-text"><strong>编码转换</strong><small>Base64 / URL / 转义</small></span>
+                        </button>
+                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="clean">
+                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h9M4 17h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14.5 14.5l2.2 2.2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            <span class="toolbox-item-text"><strong>文本清理</strong><small>去重 / 排序 / 统计</small></span>
+                        </button>
+                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="timestamp">
+                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            <span class="toolbox-item-text"><strong>时间戳转换</strong><small>日期 ↔ 时间戳</small></span>
+                        </button>
+                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="password">
+                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.6 12.4L19 4M15.8 7.2l3 3M12.8 10.2l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                            <span class="toolbox-item-text"><strong>随机密码</strong><small>密码 / UUID 生成</small></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
         <button id="hall" class="nav active" type="button">
             <span>大厅</span>
@@ -56,7 +93,7 @@
             <div class="user-actions">
                 <div class="settings-wrap">
                     <button id="settingsBtn" class="icon-btn" type="button" title="设置" aria-label="设置" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4.2v2M12 17.8v2M4.2 12h2M17.8 12h2M6.5 6.5l1.4 1.4M16.1 16.1l1.4 1.4M17.5 6.5l-1.4 1.4M7.9 16.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
                     </button>
                     <div id="nameMenu" class="name-menu" hidden role="menu">
                         <button type="button" data-action="settings">账号设置</button>
@@ -77,9 +114,6 @@
                 <h1 id="title">大厅</h1>
                 <p id="status" class="status" hidden>连接已断开，正在重连</p>
             </div>
-            <button id="toolboxBtn" class="tool-btn toolbox-btn" type="button" title="工具箱" aria-label="工具箱" aria-expanded="false" hidden>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="10.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 8.5V7a2.6 2.6 0 0 1 2.6-2.6h0.8A2.6 2.6 0 0 1 15 7v1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.5 12.8h17" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.4 12.8v2.2h3.2v-2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-            </button>
         </header>
         <div id="log" class="log"></div>
         <div id="quoteBar" class="quote-bar" hidden>
@@ -124,6 +158,21 @@
                                     <span class="font-label">样式</span>
                                     <div class="font-chips" id="fontStyleChips"></div>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="chat-search-wrap" id="chatSearchWrap">
+                            <button id="chatSearchToggle" class="tool-btn" type="button" title="搜索聊天记录" aria-label="搜索聊天记录" aria-expanded="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                            </button>
+                            <div id="chatSearchPanel" class="chat-search-panel" hidden role="dialog" aria-label="搜索聊天记录">
+                                <div class="chat-search-head">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                                    <input id="chatSearchInput" type="text" placeholder="搜索当前会话消息…" autocomplete="off">
+                                    <button id="chatSearchClose" class="linkish" type="button">关闭</button>
+                                </div>
+                                <p id="chatSearchMeta" class="chat-search-meta">输入关键字搜索当前会话消息</p>
+                                <div id="chatSearchResults" class="chat-search-results"></div>
+                                <button id="chatSearchMore" class="chat-search-more" type="button" hidden>加载更多</button>
                             </div>
                         </div>
                         <button id="clearConversation" class="tool-btn danger-tool" type="button" title="清空本会话消息" aria-label="清空本会话消息">
@@ -225,10 +274,10 @@
             </section>
             <section class="tools admin-section">
                 <div class="section-head">
-                    <h3>工具箱密钥</h3>
+                    <h3>文本加解密密钥</h3>
                     <span class="section-hint">所有用户共用，留空则关闭加解密</span>
                 </div>
-                <p class="lede">聊天页工具箱的 DESede 加解密使用这个密钥，密钥只保存在服务端，普通用户看不到。留空保存表示不启用。</p>
+                <p class="lede">文本加解密使用这个 DESede 密钥，密钥只保存在服务端，普通用户看不到。留空保存表示不启用。</p>
                 <label class="field">
                     <span class="field-label">密钥</span>
                     <input id="adminCryptoKey" type="text" maxlength="255" autocomplete="off" placeholder="未配置">
@@ -243,7 +292,7 @@
                     <h3>账号和记录</h3>
                     <button id="adminClear" class="danger" type="button">清空全部聊天记录和文件</button>
                 </div>
-                <p class="lede">赋权工具箱控制普通用户是否可使用聊天页工具箱。删除用户会带走他的消息、文件，以及他参与的私聊。清空只删记录和文件，账号都还在。</p>
+                <p class="lede">「赋权加解密」控制普通用户是否可使用工具箱中的文本加解密功能；文本比对和文本格式化所有人可用。删除用户会带走他的消息、文件，以及他参与的私聊。清空只删记录和文件，账号都还在。</p>
                 <div class="records-table">
                     <table>
                         <thead>
@@ -261,7 +310,7 @@
     <div class="modal-card toolbox-card">
         <div class="modal-head toolbox-head">
             <div class="modal-title">
-                <h2>工具箱<span class="toolbox-badge">DESede</span></h2>
+                <h2>文本加解密<span class="toolbox-badge">DESede</span></h2>
                 <p class="modal-sub">用管理员统一配置的密钥加密或解密密文</p>
             </div>
             <button id="toolboxClose" class="text" type="button">关闭</button>
@@ -293,11 +342,209 @@
             </section>
         </div>
         <div class="modal-foot toolbox-foot">
-            <span class="modal-sub">密钥由管理员在「管理设置 · 工具箱密钥」中配置</span>
+            <span class="modal-sub">密钥由管理员在「管理设置 · 文本加解密密钥」中配置</span>
             <button id="cryptoClear" class="text" type="button">清空</button>
         </div>
     </div>
 </div>
+<div id="formatModal" class="modal" hidden>
+    <div class="modal-card toolbox-card format-card">
+        <div class="modal-head toolbox-head">
+            <div class="modal-title">
+                <h2>文本格式化<span class="toolbox-badge">JSON / XML</span></h2>
+                <p class="modal-sub">粘贴文本，一键整理缩进和换行，结果直接写回文本框</p>
+            </div>
+            <button id="formatClose" class="text" type="button">关闭</button>
+        </div>
+        <div class="modal-body toolbox-body">
+            <div class="format-toolbar" id="formatType">
+                <button type="button" class="format-tab active" data-format="json">JSON</button>
+                <button type="button" class="format-tab" data-format="xml">XML</button>
+            </div>
+            <section class="crypto-panel format-panel">
+                <div class="crypto-panel-head">
+                    <span class="crypto-label">文本</span>
+                    <span class="format-tools">
+                        <span id="formatCount" class="crypto-hint">0 字</span>
+                        <button id="formatCopy" class="linkish crypto-copy" type="button">复制</button>
+                    </span>
+                </div>
+                <textarea id="formatInput" rows="16" placeholder="粘贴要格式化的 JSON 或 XML 文本…"></textarea>
+            </section>
+            <div class="crypto-actions">
+                <button id="formatRun" class="send-btn" type="button">格式化</button>
+                <p id="formatError" class="error crypto-error" hidden></p>
+            </div>
+        </div>
+        <div class="modal-foot toolbox-foot">
+            <span class="modal-sub">JSON 使用原生解析；XML 按标签层级缩进</span>
+            <button id="formatClear" class="text" type="button">清空</button>
+        </div>
+    </div>
+</div>
+
+<div id="encodeModal" class="modal" hidden>
+    <div class="modal-card toolbox-card">
+        <div class="modal-head toolbox-head">
+            <div class="modal-title">
+                <h2>编码转换<span class="toolbox-badge">Base64 / URL</span></h2>
+                <p class="modal-sub">编码、转义与对应的解码、反转义</p>
+            </div>
+            <button id="encodeClose" class="text" type="button">关闭</button>
+        </div>
+        <div class="modal-body toolbox-body">
+            <div class="format-toolbar" id="encodeType">
+                <button type="button" class="format-tab active" data-encode="base64">Base64</button>
+                <button type="button" class="format-tab" data-encode="url">URL</button>
+                <button type="button" class="format-tab" data-encode="html">HTML</button>
+                <button type="button" class="format-tab" data-encode="json">JSON</button>
+                <button type="button" class="format-tab" data-encode="unicode">Unicode</button>
+            </div>
+            <section class="crypto-panel">
+                <div class="crypto-panel-head">
+                    <span class="crypto-label">输入</span>
+                    <span id="encodeCount" class="crypto-hint">0 字</span>
+                </div>
+                <textarea id="encodeInput" rows="7" placeholder="输入要 Base64 编码的内容…"></textarea>
+            </section>
+            <div class="crypto-actions">
+                <button id="encodeBtn" class="send-btn" type="button">编码</button>
+                <button id="encodeDecodeBtn" class="crypto-secondary" type="button">解码</button>
+                <p id="encodeError" class="error crypto-error" hidden></p>
+            </div>
+            <section class="crypto-panel">
+                <div class="crypto-panel-head">
+                    <span class="crypto-label">结果</span>
+                    <button id="encodeCopy" class="linkish crypto-copy" type="button">复制</button>
+                </div>
+                <textarea id="encodeOutput" rows="7" readonly placeholder="转换结果显示在这里"></textarea>
+            </section>
+        </div>
+        <div class="modal-foot toolbox-foot">
+            <span class="modal-sub">Base64 按 UTF-8 处理，解码会自动忽略空白</span>
+            <button id="encodeClear" class="text" type="button">清空</button>
+        </div>
+    </div>
+</div>
+
+<div id="cleanModal" class="modal" hidden>
+    <div class="modal-card toolbox-card">
+        <div class="modal-head toolbox-head">
+            <div class="modal-title">
+                <h2>文本清理<span class="toolbox-badge">行处理</span></h2>
+                <p class="modal-sub">去空行、去重、排序、加行号，并统计行数和字数</p>
+            </div>
+            <button id="cleanClose" class="text" type="button">关闭</button>
+        </div>
+        <div class="modal-body toolbox-body">
+            <section class="crypto-panel format-panel">
+                <div class="crypto-panel-head">
+                    <span class="crypto-label">文本</span>
+                    <span class="format-tools">
+                        <span id="cleanCount" class="crypto-hint">0 行 · 0 字</span>
+                        <button id="cleanCopy" class="linkish crypto-copy" type="button">复制</button>
+                    </span>
+                </div>
+                <textarea id="cleanInput" rows="16" placeholder="粘贴要清理的文本，清理结果会直接写回这里…"></textarea>
+            </section>
+            <div class="clean-options">
+                <label class="crypto-check"><input id="cleanTrim" type="checkbox" checked><span>去首尾空格</span></label>
+                <label class="crypto-check"><input id="cleanEmpty" type="checkbox" checked><span>去空行</span></label>
+                <label class="crypto-check"><input id="cleanUnique" type="checkbox" checked><span>去重</span></label>
+                <label class="crypto-check"><input id="cleanSort" type="checkbox"><span>排序（升序）</span></label>
+                <label class="crypto-check"><input id="cleanNumber" type="checkbox"><span>加行号</span></label>
+            </div>
+            <div class="crypto-actions">
+                <button id="cleanRun" class="send-btn" type="button">清理</button>
+                <p id="cleanError" class="error crypto-error" hidden></p>
+            </div>
+        </div>
+        <div class="modal-foot toolbox-foot">
+            <span id="cleanStats" class="modal-sub">清理后 0 行 · 0 字</span>
+            <button id="cleanClear" class="text" type="button">清空</button>
+        </div>
+    </div>
+</div>
+
+<div id="tsModal" class="modal" hidden>
+    <div class="modal-card toolbox-card">
+        <div class="modal-head toolbox-head">
+            <div class="modal-title">
+                <h2>时间戳转换<span class="toolbox-badge">时间 / 日期</span></h2>
+                <p class="modal-sub">时间戳与日期时间互转，同时给出本地时间和 UTC 时间</p>
+            </div>
+            <button id="tsClose" class="text" type="button">关闭</button>
+        </div>
+        <div class="modal-body toolbox-body">
+            <div class="ts-grid">
+                <div class="crypto-panel ts-panel">
+                    <span class="crypto-label">时间戳 → 日期</span>
+                    <input id="tsInput" type="text" autocomplete="off" placeholder="1700000000 或 1700000000000">
+                    <button id="tsToDateBtn" class="send-btn" type="button">转换</button>
+                    <p id="tsDateError" class="error" hidden></p>
+                    <textarea id="tsDateOutput" rows="4" readonly placeholder="显示本地时间和 UTC 时间"></textarea>
+                </div>
+                <div class="crypto-panel ts-panel">
+                    <span class="crypto-label">日期 → 时间戳</span>
+                    <input id="tsDateInput" type="text" autocomplete="off" placeholder="2023-11-14 22:13:20">
+                    <button id="tsToStampBtn" class="send-btn" type="button">转换</button>
+                    <p id="tsStampError" class="error" hidden></p>
+                    <textarea id="tsToStampOutput" rows="4" readonly placeholder="显示秒、毫秒和 UTC 时间"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="modal-foot toolbox-foot">
+            <span class="modal-sub">自动识别 10 位（秒）和 13 位（毫秒）时间戳</span>
+            <button id="tsClear" class="text" type="button">清空</button>
+        </div>
+    </div>
+</div>
+
+<div id="pwdModal" class="modal" hidden>
+    <div class="modal-card toolbox-card">
+        <div class="modal-head toolbox-head">
+            <div class="modal-title">
+                <h2>随机密码<span class="toolbox-badge">密码 / UUID</span></h2>
+                <p class="modal-sub">生成高强度随机密码和标准 v4 UUID</p>
+            </div>
+            <button id="pwdClose" class="text" type="button">关闭</button>
+        </div>
+        <div class="modal-body toolbox-body">
+            <section class="crypto-panel pwd-panel">
+                <div class="crypto-panel-head">
+                    <span class="crypto-label">随机密码</span>
+                    <button id="pwdCopy" class="linkish crypto-copy" type="button">复制</button>
+                </div>
+                <div class="pwd-controls">
+                    <label class="pwd-length">长度 <input id="pwdLength" type="number" min="4" max="128" value="16"></label>
+                    <label class="crypto-check"><input id="pwdUpper" type="checkbox" checked><span>大写 A-Z</span></label>
+                    <label class="crypto-check"><input id="pwdLower" type="checkbox" checked><span>小写 a-z</span></label>
+                    <label class="crypto-check"><input id="pwdDigit" type="checkbox" checked><span>数字 0-9</span></label>
+                    <label class="crypto-check"><input id="pwdSymbol" type="checkbox" checked><span>符号</span></label>
+                </div>
+                <div class="crypto-actions">
+                    <button id="pwdGenerate" class="send-btn" type="button">生成密码</button>
+                    <p id="pwdError" class="error crypto-error" hidden></p>
+                </div>
+                <textarea id="pwdOutput" rows="2" readonly placeholder="生成的密码显示在这里"></textarea>
+            </section>
+            <section class="crypto-panel pwd-panel">
+                <div class="crypto-panel-head">
+                    <span class="crypto-label">UUID</span>
+                    <button id="pwdUuidCopy" class="linkish crypto-copy" type="button">复制</button>
+                </div>
+                <div class="crypto-actions">
+                    <button id="pwdUuidGenerate" class="send-btn" type="button">生成 UUID</button>
+                </div>
+                <textarea id="pwdUuid" rows="2" readonly placeholder="生成的 UUID 显示在这里"></textarea>
+            </section>
+        </div>
+        <div class="modal-foot toolbox-foot">
+            <span class="modal-sub">使用浏览器加密安全随机源生成，密码同时保证包含所选的每类字符</span>
+        </div>
+    </div>
+</div>
+
 <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
 <script src="js/csrf.js"></script>
 <script src="js/theme.js"></script>

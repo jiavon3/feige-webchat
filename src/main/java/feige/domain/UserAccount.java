@@ -40,7 +40,7 @@ public class UserAccount {
     @Column(nullable = false)
     private Instant createdAt;
 
-    /** 工具箱使用权限，默认不开放；仅管理员可授予。 */
+    /** 文本加解密使用权限，默认不开放；仅管理员可授予。 */
     @Column(name = "toolbox_enabled")
     private Boolean toolboxEnabled;
 
