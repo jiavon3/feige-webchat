@@ -27,6 +27,11 @@
     var userBox = document.getElementById("users");
     var peopleSearch = document.getElementById("peopleSearch");
     var title = document.getElementById("title");
+    var threadSubtitle = document.getElementById("threadSubtitle");
+    var threadMeta = document.getElementById("threadMeta");
+    var threadAvatars = document.getElementById("threadAvatars");
+    var threadPresence = document.getElementById("threadPresence");
+    var threadPresenceText = document.getElementById("threadPresenceText");
     var faviconLink = document.querySelector('link[rel="icon"]');
     var originalFavicon = faviconLink ? faviconLink.href : null;
     var alertFaviconUrl = null;
@@ -455,11 +460,59 @@
         return name.indexOf(query) >= 0 || username.indexOf(query) >= 0;
     }
 
+    function renderThreadMeta() {
+        if (!me || activeId == null) return;
+        var isHall = activeId === me.hallConversationId;
+        threadSubtitle.textContent = isHall ? "群聊 · 所有登录成员可见" : "私聊 · 消息仅双方可见";
+        if (isHall) {
+            var online = [];
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].online) online.push(users[i]);
+            }
+            var count = online.length + 1;
+            var shown = [me].concat(online).slice(0, 5);
+            var html = "";
+            for (var j = 0; j < shown.length; j++) {
+                html += "<span class='thread-avatar' title='" + escapeHtml(displayName(shown[j])) + "'>"
+                    + avatarInner(shown[j]) + "</span>";
+            }
+            if (count > shown.length) {
+                html += "<span class='thread-avatar-more'>+" + (count - shown.length) + "</span>";
+            }
+            threadAvatars.innerHTML = html;
+            threadAvatars.hidden = false;
+            threadPresence.className = "thread-presence";
+            threadPresenceText.innerHTML = "<b>" + count + "</b> 人在线";
+            return;
+        }
+        var peer = null;
+        for (var k = 0; k < users.length; k++) {
+            if (users[k].conversationId === activeId) {
+                peer = users[k];
+                break;
+            }
+        }
+        if (!peer) {
+            for (var m = 0; m < users.length; m++) {
+                if (displayName(users[m]) === activeTitle) {
+                    peer = users[m];
+                    break;
+                }
+            }
+        }
+        threadAvatars.innerHTML = "";
+        threadAvatars.hidden = true;
+        var onlinePeer = !!(peer && peer.online);
+        threadPresence.className = "thread-presence" + (onlinePeer ? "" : " offline");
+        threadPresenceText.textContent = onlinePeer ? "在线" : "离线";
+    }
+
     function renderUsers() {
         users.sort(function (a, b) {
             if (a.online !== b.online) return a.online ? -1 : 1;
             return displayName(a).localeCompare(displayName(b), "zh");
         });
+        renderThreadMeta();
         var query = (peopleSearch.value || "").trim().toLowerCase();
         userBox.innerHTML = "";
         if (!users.length) {
@@ -1593,6 +1646,7 @@
         if (!me) return;
         meAvatar.innerHTML = avatarInner(me);
         meName.textContent = me.nickname || me.username;
+        renderThreadMeta();
     }
 
     function setNameMenuOpen(open) {

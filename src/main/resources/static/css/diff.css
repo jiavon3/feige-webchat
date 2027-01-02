@@ -25,63 +25,51 @@ html[data-theme="signal"] body.diff-page {
 .tc-shell {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     height: 100vh;
-    padding: 14px 18px 12px;
+    padding: 12px 16px 10px;
 }
 
 .tc-header {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     min-width: 0;
     flex: none;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(47, 122, 109, 0.07), transparent 58%), var(--card);
+    box-shadow: 0 6px 18px rgba(20, 32, 28, 0.04);
 }
 
-.tc-center {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    justify-self: center;
-    min-width: 0;
-}
-
-.tc-heading {
-    margin: 0;
-    font-family: var(--font-sans);
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--ink);
-    white-space: nowrap;
-}
-
-.tc-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    justify-self: end;
-}
-
-.tc-brand {
-    justify-self: start;
+html[data-theme="signal"] .tc-header {
+    background: linear-gradient(135deg, rgba(94, 234, 212, 0.07), transparent 58%), var(--card);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
 }
 
 .tc-brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     flex: none;
+    padding: 3px 7px 3px 3px;
+    border-radius: 10px;
     color: inherit;
     text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.tc-brand:hover {
+    background: var(--mine);
 }
 
 .tc-brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     display: block;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 8px 18px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 6px 14px rgba(0, 0, 0, 0.14);
 }
 
 .tc-brand-text {
@@ -91,7 +79,7 @@ html[data-theme="signal"] body.diff-page {
 }
 
 .tc-brand-text strong {
-    font-size: 18px;
+    font-size: 17px;
     letter-spacing: 0.12em;
     color: var(--ink);
 }
@@ -99,71 +87,35 @@ html[data-theme="signal"] body.diff-page {
 .tc-brand-text span {
     margin-top: 3px;
     color: var(--muted);
-    font-size: 10.5px;
+    font-size: 10px;
     letter-spacing: 0.08em;
 }
 
-.tc-title {
+.tc-title-group {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    gap: 14px;
     min-width: 0;
-    margin-left: 4px;
-    padding-left: 14px;
+    padding-left: 16px;
     border-left: 1px solid var(--line);
 }
 
-.tc-title h1 {
+.tc-heading {
     margin: 0;
     font-family: var(--font-sans);
     font-size: 20px;
     font-weight: 600;
+    letter-spacing: 0.02em;
     color: var(--ink);
+    white-space: nowrap;
 }
 
-.tc-title p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.tc-header-spacer {
-    flex: 1;
-}
-
-.tc-back {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 12px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--card);
-    color: var(--seal);
-    font-size: 12.5px;
-    text-decoration: none;
-    transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.tc-back:hover {
-    border-color: var(--seal);
-    background: var(--mine);
-}
-
-.tc-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    flex: none;
-}
-
-.tc-toolbar-group {
+.tc-header-actions {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
+    flex: none;
+    margin-left: auto;
 }
 
 .tc-filter {
@@ -172,17 +124,17 @@ html[data-theme="signal"] body.diff-page {
     gap: 3px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: var(--card);
+    background: var(--paper);
 }
 
 .tc-filter-btn {
     border: 0;
     border-radius: 8px;
-    padding: 6px 13px;
+    padding: 5px 12px;
     background: transparent;
     color: var(--muted);
     font: inherit;
-    font-size: 12.5px;
+    font-size: 12px;
     cursor: pointer;
 }
 
@@ -198,9 +150,9 @@ html[data-theme="signal"] body.diff-page {
 
 .tc-btn {
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 9px;
     padding: 7px 14px;
-    background: var(--card);
+    background: var(--paper);
     color: var(--ink);
     font: inherit;
     font-size: 13px;
@@ -290,9 +242,21 @@ html[data-theme="signal"] .tc-pane {
 
 .tc-pane-title {
     flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     color: var(--ink);
     font-size: 13px;
     font-weight: 600;
+}
+
+.tc-pane-title::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--seal);
+    flex: none;
 }
 
 .tc-file-name {
@@ -563,17 +527,31 @@ html[data-theme="signal"] .tc-pane {
 .tc-foot {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 8px;
     flex-wrap: wrap;
     flex: none;
-    padding: 0 4px;
+    padding: 0 2px;
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 12px;
+}
+
+.tc-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
 }
 
 .tc-foot b {
     color: var(--ink);
     font-weight: 600;
+}
+
+.tc-stat-diff b {
+    color: var(--tc-diff);
 }
 
 .tc-foot-spacer {
@@ -582,6 +560,7 @@ html[data-theme="signal"] .tc-pane {
 
 .tc-stat-detail {
     color: var(--muted);
+    padding-left: 2px;
 }
 
 .tc-foot-hint {
@@ -601,12 +580,16 @@ html[data-theme="signal"] .tc-pane {
     }
 
     .tc-header {
-        grid-template-columns: 1fr;
+        flex-wrap: wrap;
     }
 
-    .tc-center,
+    .tc-title-group {
+        padding-left: 0;
+        border-left: 0;
+    }
+
     .tc-header-actions {
-        justify-self: start;
+        margin-left: 0;
     }
 
     .tc-workspace {

@@ -396,6 +396,33 @@ aside .me-name {
     gap: 8px;
     flex: none;
 }
+.user-actions .toolbox-wrap {
+    position: static;
+}
+
+.user-actions .toolbox-btn {
+    margin-top: 0;
+}
+
+.logout-form {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.user-bar .toolbox-menu {
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    padding-top: 0;
+}
+
+.user-bar .toolbox-menu-panel {
+    min-width: 0;
+    width: 100%;
+}
+
 
 .settings-wrap {
     position: relative;
@@ -559,6 +586,7 @@ aside .icon-btn svg {
 }
 
 .user-bar {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -915,16 +943,100 @@ main {
 }
 
 .thread-head {
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
+    margin: 12px 16px 0;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(47, 122, 109, 0.07), transparent 58%), var(--card);
+    box-shadow: 0 6px 18px rgba(20, 32, 28, 0.04);
 }
-.thread-head h1 { font-size: 24px; margin: 0; }
+.thread-head h1 { font-size: 20px; margin: 0; letter-spacing: 0.02em; }
 .thread-title {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     min-width: 0;
+}
+.thread-subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+.thread-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    min-width: 0;
+}
+.thread-avatars {
+    display: flex;
+    align-items: center;
+    flex: none;
+}
+.thread-avatars[hidden] {
+    display: none;
+}
+.thread-avatar {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    box-sizing: border-box;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--card);
+    background: var(--paper);
+}
+.thread-avatar + .thread-avatar {
+    margin-left: -8px;
+}
+.thread-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.thread-avatar .avatar-initial {
+    font-size: 11px;
+}
+.thread-avatar-more {
+    margin-left: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+.thread-presence {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    padding: 5px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.thread-presence b {
+    color: var(--ink);
+    font-weight: 600;
+}
+.presence-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--online);
+    box-shadow: 0 0 0 3px rgba(90, 169, 154, 0.16);
+}
+.thread-presence.offline .presence-dot {
+    background: #a39a8c;
+    box-shadow: none;
 }
 .toolbox-wrap {
     position: relative;
@@ -943,7 +1055,7 @@ main {
 .toolbox-menu {
     position: absolute;
     top: 100%;
-    right: 0;
+    left: 0;
     padding-top: 8px;
     z-index: 60;
     opacity: 0;
@@ -2040,14 +2152,15 @@ html[data-theme="signal"] table {
 }
 
 html[data-theme="signal"] .thread-head {
-    background: linear-gradient(180deg, rgba(94, 234, 212, 0.07), rgba(15, 27, 26, 0.92));
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    background: linear-gradient(135deg, rgba(94, 234, 212, 0.07), transparent 58%), var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
 }
 
 html[data-theme="signal"] .thread-head h1 {
     color: #edfffb;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.08em;
 }
 
 html[data-theme="signal"] .composer {
@@ -3636,6 +3749,8 @@ html[data-theme="signal"] .gate-dove .gate-submit:hover {
     .admin-section { padding: 12px; }
     .admin-body th,
     .admin-body td { padding: 9px 10px; }
+    .thread-head { margin: 8px 10px 0; padding: 8px 12px; }
+    .thread-avatars { display: none; }
 }
 
 html[data-theme="signal"] .modal .text {

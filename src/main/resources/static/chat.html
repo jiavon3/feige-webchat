@@ -26,43 +26,6 @@
                     <span class="brand-tag">局域网 · 即时通信</span>
                 </span>
             </a>
-            <div class="toolbox-wrap" id="toolboxWrap">
-                <button id="toolboxBtn" class="tool-btn toolbox-btn" type="button" title="工具箱" aria-label="工具箱" aria-haspopup="true" aria-expanded="false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="10.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 8.5V7a2.6 2.6 0 0 1 2.6-2.6h0.8A2.6 2.6 0 0 1 15 7v1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.5 12.8h17" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.4 12.8v2.2h3.2v-2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-                </button>
-                <div id="toolboxMenu" class="toolbox-menu" role="menu">
-                    <div class="toolbox-menu-panel">
-                        <button id="toolboxCryptoItem" type="button" class="toolbox-menu-item" role="menuitem" data-tool="crypto" hidden>
-                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg></span>
-                            <span class="toolbox-item-text"><strong>文本加解密</strong><small>DESede 加密与解密</small></span>
-                        </button>
-                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="diff">
-                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 9h2M6 12h2M16 15h2M16 12h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-                            <span class="toolbox-item-text"><strong>文本比对</strong><small>左右行级差异对比</small></span>
-                        </button>
-                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="format">
-                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 4.5c-2 0-2.5 1-2.5 3v2c0 1.4-.7 2-2 2.5 1.3.5 2 1.1 2 2.5v2c0 2 .5 3 2.5 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 4.5c2 0 2.5 1 2.5 3v2c0 1.4.7 2 2 2.5-1.3.5-2 1.1-2 2.5v2c0 2-.5 3-2.5 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                            <span class="toolbox-item-text"><strong>文本格式化</strong><small>JSON / XML 美化</small></span>
-                        </button>
-                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="encode">
-                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 7L4 12l4.5 5M15.5 7L20 12l-4.5 5M13.5 5l-3 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                            <span class="toolbox-item-text"><strong>编码转换</strong><small>Base64 / URL / 转义</small></span>
-                        </button>
-                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="clean">
-                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h9M4 17h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14.5 14.5l2.2 2.2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                            <span class="toolbox-item-text"><strong>文本清理</strong><small>去重 / 排序 / 统计</small></span>
-                        </button>
-                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="timestamp">
-                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                            <span class="toolbox-item-text"><strong>时间戳转换</strong><small>日期 ↔ 时间戳</small></span>
-                        </button>
-                        <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="password">
-                            <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.6 12.4L19 4M15.8 7.2l3 3M12.8 10.2l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-                            <span class="toolbox-item-text"><strong>随机密码</strong><small>密码 / UUID 生成</small></span>
-                        </button>
-                    </div>
-                </div>
-            </div>
         </div>
         <button id="hall" class="nav active" type="button">
             <span>大厅</span>
@@ -91,6 +54,43 @@
                 </div>
             </div>
             <div class="user-actions">
+                <div class="toolbox-wrap" id="toolboxWrap">
+                    <button id="toolboxBtn" class="icon-btn toolbox-btn" type="button" title="工具箱" aria-label="工具箱" aria-haspopup="true" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="10.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 8.5V7a2.6 2.6 0 0 1 2.6-2.6h0.8A2.6 2.6 0 0 1 15 7v1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.5 12.8h17" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.4 12.8v2.2h3.2v-2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div id="toolboxMenu" class="toolbox-menu" role="menu">
+                        <div class="toolbox-menu-panel">
+                            <button id="toolboxCryptoItem" type="button" class="toolbox-menu-item" role="menuitem" data-tool="crypto" hidden>
+                                <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg></span>
+                                <span class="toolbox-item-text"><strong>文本加解密</strong><small>DESede 加密与解密</small></span>
+                            </button>
+                            <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="diff">
+                                <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 9h2M6 12h2M16 15h2M16 12h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                                <span class="toolbox-item-text"><strong>文本比对</strong><small>左右行级差异对比</small></span>
+                            </button>
+                            <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="format">
+                                <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 4.5c-2 0-2.5 1-2.5 3v2c0 1.4-.7 2-2 2.5 1.3.5 2 1.1 2 2.5v2c0 2 .5 3 2.5 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 4.5c2 0 2.5 1 2.5 3v2c0 1.4.7 2 2 2.5-1.3.5-2 1.1-2 2.5v2c0 2-.5 3-2.5 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="toolbox-item-text"><strong>文本格式化</strong><small>JSON / XML 美化</small></span>
+                            </button>
+                            <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="encode">
+                                <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 7L4 12l4.5 5M15.5 7L20 12l-4.5 5M13.5 5l-3 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="toolbox-item-text"><strong>编码转换</strong><small>Base64 / URL / 转义</small></span>
+                            </button>
+                            <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="clean">
+                                <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h9M4 17h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14.5 14.5l2.2 2.2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="toolbox-item-text"><strong>文本清理</strong><small>去重 / 排序 / 统计</small></span>
+                            </button>
+                            <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="timestamp">
+                                <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="toolbox-item-text"><strong>时间戳转换</strong><small>日期 ↔ 时间戳</small></span>
+                            </button>
+                            <button type="button" class="toolbox-menu-item" role="menuitem" data-tool="password">
+                                <span class="toolbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.6 12.4L19 4M15.8 7.2l3 3M12.8 10.2l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                                <span class="toolbox-item-text"><strong>随机密码</strong><small>密码 / UUID 生成</small></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
                 <div class="settings-wrap">
                     <button id="settingsBtn" class="icon-btn" type="button" title="设置" aria-label="设置" aria-expanded="false">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -101,9 +101,11 @@
                         <button id="adminMenuBtn" type="button" data-action="admin" hidden>管理设置</button>
                     </div>
                 </div>
-                <form method="post" action="logout">
+                <form class="logout-form" method="post" action="logout">
                     <input type="hidden" name="_csrf">
-                    <button class="text" type="submit">退出</button>
+                    <button class="icon-btn" type="submit" title="退出" aria-label="退出">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M9.5 12h10M16 8.5l3.5 3.5-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
                 </form>
             </div>
         </div>
@@ -112,7 +114,15 @@
         <header class="thread-head">
             <div class="thread-title">
                 <h1 id="title">大厅</h1>
+                <p id="threadSubtitle" class="thread-subtitle">群聊 · 所有登录成员可见</p>
                 <p id="status" class="status" hidden>连接已断开，正在重连</p>
+            </div>
+            <div id="threadMeta" class="thread-meta">
+                <div id="threadAvatars" class="thread-avatars" aria-hidden="true"></div>
+                <span id="threadPresence" class="thread-presence">
+                    <span class="presence-dot"></span>
+                    <span id="threadPresenceText">0 人在线</span>
+                </span>
             </div>
         </header>
         <div id="log" class="log"></div>
